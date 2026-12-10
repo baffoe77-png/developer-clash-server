@@ -41,7 +41,7 @@ Combat is calculated in the browser. The server is authoritative for who is *ent
 - Modes: 1v1 Duels (several at once), 2v2 Team Battles (several at once), Turn-Based Class Battle, Battle Royale.
 - The server is authoritative: it holds every player's health, energy, charge, cooldowns, turn order and victories, and ignores any damage or health a client sends.
 - Developer abilities are allowed only for players whose browser is signed in with a valid developer key session on this same server.
-- Capacity: 30 players per room (tested with 30 connections; 15 full browser clients played duels, 2v2, turn-based and Battle Royale together).
+- Capacity: 40 players per room (raised to 40 per room; tested with 30 connections; 15 full browser clients played duels, 2v2, turn-based and Battle Royale together).
 - Reconnect: a player who drops can rejoin as the same player for 2 minutes. If the host drops, the room pauses; after 60 seconds the host role passes to another connected player.
 - Hosting: the host must support WebSockets (Render, Railway and Fly.io web services do). No extra settings are needed.
 - Optional: `DC_HOST_GRACE_MS` (host hand-over delay) and `DC_DROP_MS` (how long a dropped player keeps their place).
