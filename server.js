@@ -1,0 +1,75 @@
+#!/usr/bin/env node
+/* Developer Clash — developer-access server. Zero dependencies (Node 18+).
+   Run:  node server.js init     (generates a permanent key + hash, prints the key ONCE)
+         node server.js          (starts the server; see README.md for environment variables) */
+'use strict';
+const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
+const PORT=+process.env.PORT||8080,DATA=process.env.DC_DATA_DIR||path.join(__dirname,'data'),SECURE=process.env.DC_SECURE=='1';
+const PERM_HASH=process.env.DC_PERM_HASH||'',OWN_HASH=process.env.DC_OWN15_HASH||'',REV_HASH=process.env.DC_REVOKE_HASH||'',ORIGIN=process.env.DC_ALLOWED_ORIGIN||'';
+const LIMITED_MS=15*60*1000,FREE_MS=60*1000,PERM_SESSION_MS=12*3600*1000;
+const scryptHash=(k,salt=crypto.randomBytes(16))=>'scrypt$'+salt.toString('hex')+'$'+crypto.scryptSync(k,salt,32).toString('hex');
+const NORM=k=>String(k||'').toUpperCase().replace(/[^A-Z0-9]/g,'');/* keys are case-insensitive: spaces, dashes and capitals are ignored */
+const scryptCheck=(k,h)=>{if(!h)return false;k=NORM(k);try{const[,s,x]=h.split('$'),y=crypto.scryptSync(k,Buffer.from(s,'hex'),32);return crypto.timingSafeEqual(y,Buffer.from(x,'hex'))}catch{return false}};
+if(process.argv[2]=='hash'){const k=process.argv.slice(3).join(' ');if(!NORM(k)){console.error('Usage: node server.js hash "your key text"');process.exit(1)}console.log(scryptHash(NORM(k)));process.exit(0)}
+if(process.argv[2]=='init'){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const k='DC-'+[...crypto.randomBytes(24)].map(b=>A[b%A.length]).join('');console.log('\nPERMANENT DEVELOPER KEY (shown once — store it in a password manager):\n\n  '+k+'\n\nSet this environment variable on your server (never commit it):\n\n  DC_PERM_HASH='+scryptHash(NORM(k))+'\n');process.exit(0)}
+if(!PERM_HASH){console.error('DC_PERM_HASH is not set. Run "node server.js init" first.');process.exit(1)}
+fs.mkdirSync(DATA,{recursive:true});const DB=path.join(DATA,'db.json'),LOG=path.join(DATA,'audit.log');
+let db={sessions:{},grants:{},devices:{}};try{db=JSON.parse(fs.readFileSync(DB,'utf8'))}catch{}
+const save=()=>{const t=DB+'.tmp';fs.writeFileSync(t,JSON.stringify(db));fs.renameSync(t,DB)};
+const audit=(ev,d)=>fs.appendFileSync(LOG,JSON.stringify({t:new Date().toISOString(),ev,...d})+'\n');
+const sha=x=>crypto.createHash('sha256').update(x).digest('hex'),now=()=>Date.now();
+const sweep=()=>{const n=now();for(const[k,s]of Object.entries(db.sessions))if(s.expiresAt<=n-3600e3)delete db.sessions[k];save()};setInterval(sweep,600e3);
+/* rate limiting: 5 wrong keys / 15 min / IP, then 15 min lockout */
+const fails=new Map();const ipOf=r=>(process.env.DC_TRUST_PROXY=='1'&&r.headers['x-forwarded-for']||'').split(',')[0].trim()||r.socket.remoteAddress;
+const locked=ip=>{const f=fails.get(ip);return f&&f.until>now()?Math.ceil((f.until-now())/1000):0};
+const failed=ip=>{const f=fails.get(ip)||{n:0,t:now()};if(now()-f.t>900e3){f.n=0;f.t=now()}f.n++;if(f.n>=5)f.until=now()+900e3;fails.set(ip,f)};
+const cookies=r=>Object.fromEntries((r.headers.cookie||'').split(';').map(c=>c.trim().split('=')).filter(a=>a[0]));
+const setCookie=(res,name,val,ms)=>{const c=`${name}=${val}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${Math.floor(ms/1000)}${SECURE?'; Secure':''}`;const p=res.getHeader('Set-Cookie')||[];res.setHeader('Set-Cookie',[].concat(p,c))};
+function session(r){const id=cookies(r).dcs;if(!id)return null;const s=db.sessions[sha(id)];if(!s||s.revoked||s.expiresAt<=now())return null;return{...s,key:sha(id)}}
+function device(r,res){let d=cookies(r).dcd;if(!d||!/^[A-Za-z0-9_-]{20,}$/.test(d)){d=crypto.randomBytes(24).toString('base64url');setCookie(res,'dcd',d,3650*86400e3)}const k=sha(d);db.devices[k]=db.devices[k]||{matches:0,freeUsed:false};return db.devices[k]}
+const J=(res,c,o)=>{res.writeHead(c,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(o))};
+const body=r=>new Promise(ok=>{let b='';r.on('data',c=>{b+=c;if(b.length>4096)r.destroy()});r.on('end',()=>{try{ok(JSON.parse(b||'{}'))}catch{ok({})}})});
+const DEV_ROLES=['perm','own15','limited','free'];const view=s=>s?{role:s.role,expiresAt:s.role=='perm'?null:s.expiresAt}:{role:'none',expiresAt:null};
+function endDevSession(k,by){const s=db.sessions[k];if(!s||!DEV_ROLES.includes(s.role)||s.revoked)return false;s.revoked=true;if(s.grant&&db.grants[s.grant])db.grants[s.grant].redeemed=false;audit('access-ended',{id:k.slice(0,8),role:s.role,by});return true}
+function endAllDev(by){let n=0;for(const k of Object.keys(db.sessions))if(db.sessions[k].expiresAt>now()&&endDevSession(k,by))n++;save();if(CLS)CLS.revokeAll();return n}
+function sessKeyOf(r){const id=cookies(r).dcs;return id?sha(id):null}
+const hdr=(r,res)=>{res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Content-Security-Policy',"default-src 'self' 'unsafe-inline' data: blob: https://fonts.googleapis.com https://fonts.gstatic.com");if(ORIGIN&&r.headers.origin==ORIGIN){res.setHeader('Access-Control-Allow-Origin',ORIGIN);res.setHeader('Access-Control-Allow-Credentials','true');res.setHeader('Access-Control-Allow-Headers','Content-Type,X-DC');res.setHeader('Vary','Origin')}};
+const sameOrigin=r=>{const o=r.headers.origin;if(!o)return true;const h=r.headers.host;return o=='http://'+h||o=='https://'+h||o==ORIGIN};
+const server=http.createServer(async(r,res)=>{hdr(r,res);const u=new URL(r.url,'http://x'),p=u.pathname;
+ if(r.method=='OPTIONS'){res.writeHead(204);return res.end()}
+ if(p.startsWith('/api/')){
+  if(r.method=='POST'&&(r.headers['x-dc']!='1'||!sameOrigin(r)))return J(res,403,{error:'Forbidden'});
+  const S=session(r),b=r.method=='POST'?await body(r):{},ip=ipOf(r);
+  if(p=='/api/status'&&r.method=='GET'){device(r,res);return J(res,200,{...view(S),serverNow:now(),remainingMs:S&&S.role!='perm'?Math.max(0,S.expiresAt-now()):null})}
+  if(p=='/api/redeem'&&r.method=='POST'){const l=locked(ip);if(l)return J(res,429,{error:`Too many incorrect keys. Try again in ${l}s.`});const key=String(b.key||'').trim().slice(0,200);if(!key)return J(res,400,{error:'Enter a key.'});
+   let out=null;if(scryptCheck(key,PERM_HASH)){out={role:'perm',expiresAt:now()+PERM_SESSION_MS,label:'permanent'};audit('perm-login',{ip})}
+   else if(scryptCheck(key,OWN_HASH)){out={role:'own15',expiresAt:now()+LIMITED_MS,label:'all powers (15 min)'};audit('own15-login',{ip})}
+   else if(scryptCheck(key,REV_HASH)){out={role:'revoke',expiresAt:now()+30*60e3,label:'revocation'};audit('revoke-login',{ip})}
+   else{const gh=sha(key),g=db.grants[gh]||db.grants[sha(NORM(key))];if(g&&!g.revoked){if(g.redeemed){failed(ip);audit('grant-reuse-denied',{ip,grant:gh.slice(0,8)});return J(res,403,{error:'This key has already been used.'})}g.redeemed=true;g.redeemedAt=now();out={role:'limited',expiresAt:now()+g.ms,label:g.label||'limited',grant:gh};audit('limited-redeemed',{ip,grant:gh.slice(0,8),ms:g.ms})}}
+   if(!out){failed(ip);audit('bad-key',{ip});return J(res,403,{error:'Incorrect key.'})}
+   const id=crypto.randomBytes(32).toString('base64url');db.sessions[sha(id)]={role:out.role,createdAt:now(),expiresAt:out.expiresAt,label:out.label,grant:out.grant||null,device:cookies(r).dcd?sha(cookies(r).dcd):null};save();setCookie(res,'dcs',id,out.role=='perm'?PERM_SESSION_MS:out.expiresAt-now()+60e3);
+   return J(res,200,{...view(db.sessions[sha(id)]),serverNow:now(),remainingMs:out.role=='perm'?null:out.expiresAt-now()})}
+  if(p=='/api/match'&&r.method=='POST'){const d=device(r,res);d.matches=Math.min(1000,d.matches+1);save();return J(res,200,{ok:true})}
+  if(p=='/api/free'&&r.method=='POST'){const d=device(r,res);if(d.freeUsed)return J(res,403,{error:'The free reward was already claimed.'});if(d.matches<3)return J(res,403,{error:'Complete three matches first.'});d.freeUsed=true;const id=crypto.randomBytes(32).toString('base64url');db.sessions[sha(id)]={role:'free',createdAt:now(),expiresAt:now()+FREE_MS,label:'free reward',grant:null,device:null};save();setCookie(res,'dcs',id,FREE_MS+60e3);audit('free-claimed',{ip});return J(res,200,{role:'free',expiresAt:now()+FREE_MS,serverNow:now(),remainingMs:FREE_MS})}
+  if(p=='/api/logout'&&r.method=='POST'){if(S)delete db.sessions[S.key];save();setCookie(res,'dcs','',0);return J(res,200,{ok:true})}
+  /* ---- admin: permanent developer sessions only; checked server-side on every call ---- */
+  if(p.startsWith('/api/admin/')){const owner=S&&(S.role=='perm'||S.role=='own15'),rev=S&&S.role=='revoke';
+   if(p=='/api/admin/end-all'&&r.method=='POST'&&(owner||rev)){const n=endAllDev(S.role);return J(res,200,{ok:true,ended:n})}
+   if(p=='/api/admin/end-access'&&r.method=='POST'&&(owner||rev)){const k=Object.keys(db.sessions).find(x=>x.startsWith(String(b.id||''))&&String(b.id||'').length>=8);if(!k||!endDevSession(k,S.role))return J(res,404,{error:'No active developer session with that id.'});save();return J(res,200,{ok:true})}
+   if(!owner&&!(rev&&p=='/api/admin/sessions')){audit('admin-denied',{ip,path:p});return J(res,403,{error:'Owner authentication required.'})}
+   if(p=='/api/admin/sessions'&&r.method=='GET'){const n=now();return J(res,200,{serverNow:n,owner:S.role!='revoke',sessions:Object.entries(db.sessions).filter(([,s])=>DEV_ROLES.includes(s.role)&&s.expiresAt>n&&!s.revoked).map(([k,s])=>({id:k.slice(0,16),role:s.role,label:s.label,createdAt:s.createdAt,expiresAt:s.expiresAt,remainingMs:s.expiresAt-n})),grants:Object.entries(db.grants).filter(([,g])=>!g.redeemed&&!g.revoked).map(([k,g])=>({id:k.slice(0,16),label:g.label,minutes:g.ms/60000,createdAt:g.createdAt}))})}
+   if(p=='/api/admin/grant'&&r.method=='POST'){const min=Math.max(1,Math.min(240,+b.minutes||15)),key='DCL-'+crypto.randomBytes(9).toString('base64url');db.grants[sha(key)]={ms:min*60000,label:String(b.label||'limited').slice(0,40),createdAt:now(),redeemed:false};save();audit('grant-created',{minutes:min,label:b.label||''});return J(res,200,{key,minutes:min,note:'Shown once. Single use; the clock starts when it is redeemed.'})}
+   const find=id=>Object.keys(db.sessions).find(k=>k.startsWith(String(id||''))&&String(id||'').length>=8),findG=id=>Object.keys(db.grants).find(k=>k.startsWith(String(id||''))&&String(id||'').length>=8);
+   if(p=='/api/admin/extend'&&r.method=='POST'){const k=find(b.id),min=+b.minutes;if(!k||!(min>0)||min>240)return J(res,400,{error:'Invalid session or minutes (1-240).'});const s=db.sessions[k];if(s.role=='perm'||s.expiresAt<=now())return J(res,400,{error:'Session is not active.'});s.expiresAt+=min*60000;save();audit('extended',{id:k.slice(0,8),minutes:min});return J(res,200,{ok:true,expiresAt:s.expiresAt})}
+   if(p=='/api/admin/revoke'&&r.method=='POST'){const g=findG(b.id);if(!g)return J(res,404,{error:'No such unredeemed grant.'});db.grants[g].revoked=true;save();audit('grant-revoked',{id:g.slice(0,8)});return J(res,200,{ok:true})}
+   if(p=='/api/admin/end'&&r.method=='POST'){const k=find(b.id);if(!k||db.sessions[k].role=='perm')return J(res,404,{error:'No such temporary session.'});db.sessions[k].revoked=true;save();audit('session-ended',{id:k.slice(0,8)});return J(res,200,{ok:true})}
+   if(p=='/api/admin/log'&&r.method=='GET'){let t='';try{t=fs.readFileSync(LOG,'utf8')}catch{}return J(res,200,{log:t.trim().split('\n').slice(-200).filter(Boolean).map(l=>{try{return JSON.parse(l)}catch{return null}}).filter(Boolean)})}
+  }
+  return J(res,404,{error:'Not found'})}
+ /* static files */
+ let f=p=='/'?'/index.html':p;f=path.normalize(f).replace(/^(\.\.[/\\])+/,'');const full=path.join(__dirname,'public',f);if(!full.startsWith(path.join(__dirname,'public')))return J(res,403,{error:'Forbidden'});
+ fs.readFile(full,(e,d)=>{if(e){res.writeHead(404);return res.end('Not found')}res.writeHead(200,{'Content-Type':full.endsWith('.html')?'text/html; charset=utf-8':'application/octet-stream'});res.end(d)})});
+/* Class Mode multiplayer (WebSockets on /class, same origin so dev sessions are recognised) */
+let CLS=null;try{CLS=require('./class.js').createAPI({page:path.join(__dirname,'public','index.html'),getRole:r=>{const s=session(r);return s?s.role:'none'},sessKey:sessKeyOf,endSession:k=>{const ok=endDevSession(k,'class-revoke');save();return ok},endAll:()=>endAllDev('class-revoke'),log:audit,hostGrace:+process.env.DC_HOST_GRACE_MS||60000,dropAfter:+process.env.DC_DROP_MS||120000})}catch(e){console.error('Class Mode disabled:',e.message)}
+server.on('upgrade',(req,sock)=>{if(!CLS||!CLS.upgrade(req,sock))sock.destroy()});
+server.listen(PORT,()=>console.log('Developer Clash server on :'+PORT));

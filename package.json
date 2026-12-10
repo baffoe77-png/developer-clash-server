@@ -1,0 +1,7 @@
+{
+  "name": "developer-clash-server",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": { "start": "node server.js", "build": "node build-client.js" },
+  "engines": { "node": ">=18" }
+}
