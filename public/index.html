@@ -203,7 +203,7 @@ select{background:#2a1636;color:#f4ecff;border:1px solid #7a4aa0;padding:8px;bor
 @media(max-width:640px){.dscap{font-size:28px}.dsbar{font-size:17px;top:6px}.begb{font-size:22px!important;padding:12px 16px!important}.begb b{font-size:13px}.begc{width:92vw;padding:10px!important}.begcards{gap:8px;margin:6px 0}.begc p{font-size:12px}#begbar{font-size:13px;padding:6px}.begyes,.begno{font-size:24px!important;padding:12px 30px!important}#grad .gmsg{font-size:24px}#devbb{font-size:9px}}
 
 /* ===== MASTER UPDATE styles ===== */
-#cfm{z-index:960!important}
+#cfm{z-index:995!important}
 body.ns.chshake,body.ns #app{animation:none!important}
 body.chshake #app{animation:chs .09s infinite}@keyframes chs{25%{transform:translate(4px,-3px)}50%{transform:translate(-5px,2px)}75%{transform:translate(3px,4px)}}
 body.nf .gflash,body.nf #trboom{opacity:.35!important}
@@ -364,6 +364,17 @@ body.clsm #app{max-width:min(1400px,100vw)}
 .card.broken{transform:skewX(var(--sk)) rotate(calc(var(--sk)*.3));filter:saturate(.6) contrast(1.2);background-image:linear-gradient(115deg,transparent 44%,rgba(255,255,255,.55) 45%,transparent 47%),linear-gradient(35deg,transparent 62%,rgba(255,255,255,.45) 63%,transparent 65%)!important;animation:brk 2.4s var(--dl) infinite}
 @keyframes brk{0%,92%,100%{clip-path:none}93%{clip-path:inset(20% 0 40% 0);transform:skewX(var(--sk)) translateX(5px)}96%{clip-path:inset(60% 0 5% 0);transform:skewX(var(--sk)) translateX(-5px)}}
 body.rmo .card.broken{animation:none}
+
+#opbadge .opsv{margin-left:6px;padding:0 6px;min-height:0;font:bold 10px system-ui,sans-serif;line-height:18px;border-radius:8px;background:#406;border:1px solid #fff;color:#fff;cursor:pointer}
+#slab{position:fixed;inset:0;z-index:960;background:#04020ccc;display:flex;align-items:center;justify-content:center;padding:12px}
+.slbox{position:relative;box-sizing:border-box;width:min(640px,100%);max-height:94vh;overflow:auto;background:#140d2c;border:2px solid #f4f;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.slbox h2{margin:0;font:700 24px Rajdhani,system-ui,sans-serif;color:#f9f;letter-spacing:.08em}.slbox p{margin:0;color:#dde}
+.slx,.lbx{position:absolute;top:10px;right:10px;width:38px;height:38px;min-height:0!important;padding:0!important;border-radius:50%!important;background:#c00!important;border:2px solid #fff!important;color:#fff!important;font:900 20px system-ui,sans-serif!important;cursor:pointer;box-shadow:0 0 12px #f00a}
+.slcur{font:600 13px monospace;color:#9f9;background:#0a0618;padding:8px;border-radius:8px}.slcur.real{color:#fd4}
+.slslots{display:flex;flex-direction:column;gap:8px}.sls{display:flex;flex-direction:column;gap:4px;border:1px solid #4a3a8a;border-radius:10px;padding:8px 10px}.sls small{color:#aaa;font:600 12px monospace}.sls div{display:flex;gap:6px}.sls button{font:600 13px Rajdhani,system-ui,sans-serif!important;padding:5px 10px!important}.sls .slc{opacity:.75}
+.slreset{display:flex;flex-direction:column;align-items:center;background:linear-gradient(#a40,#620)!important;border:2px solid #fd4!important;font:700 16px Rajdhani,system-ui,sans-serif!important;padding:10px 16px!important}.slreset small{font:600 11px Rajdhani,system-ui,sans-serif}
+#labbar{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:955;display:flex;align-items:center;gap:8px;background:#2a0a3a;border:2px solid #f4f;border-radius:24px;padding:4px 6px 4px 14px;color:#fff;font:600 13px Rajdhani,system-ui,sans-serif;box-shadow:0 0 16px #f4f6}
+#labbar .lbx{position:static;width:30px;height:30px;font-size:16px!important}#labbar .lbs{font:600 12px Rajdhani,system-ui,sans-serif!important;padding:4px 10px!important;border-radius:14px!important}
 </style></head><body><div id="app">
 <div id="top"><b>DEVELOPER CLASH</b><span id="devbb" style="display:none">DEVELOPER ACCESS — +25% BOOST</span><span id="boostb">BOSS DEFEATED — 10% BOOST ACTIVE</span><button id="bdev">DEV KEY</button><label>Music<input id="vm" type="range" min="0" max="100" value="50"></label><label>SFX<input id="vs" type="range" min="0" max="100" value="70"></label><span id="dtimer"></span><button id="bhelp">Help</button><button id="bmute">Mute</button><button id="bfx">Reduce FX</button><button id="bacc">Accessibility</button><button id="bmenu">Fighters</button><button id="bre">Restart</button></div>
 <div id="sel2"><label>PLAYER 1 — SELECT CHARACTER<select id="s1"></select></label><label>PLAYER 2 — SELECT CHARACTER<select id="s2"></select></label><button id="fight2">FIGHT / REMATCH</button></div>
@@ -2007,6 +2018,25 @@ async function samSatisfied(){const grid=$('#grid');if(!grid)return;const cards=
  fly.forEach(f=>f.k.remove());tw.remove();sfx('boom');shake(16);cards.forEach((c,i)=>{c.style.visibility='';c.classList.add('broken');c.style.setProperty('--sk',((Math.random()-.5)*14)+'deg');c.style.setProperty('--dl',(Math.random()*2)+'s')});if(sc){sc.classList.remove('samdis');sc.classList.add('samback')}}
 const menu3=menu;menu=function(){const r=menu3.apply(this,arguments);try{if(S.umPend&&!S.inBoss&&!M2()&&$('#grid')){S.umPend=0;save();setTimeout(samSatisfied,400)}}catch(e){}return r};
 const useMe0=useMe;useMe=async function(){if(!window.USEME_ON&&samAvail()){S.umPend=1;save()}return useMe0()};
+
+/* ===== LIMITED DEV: save-file switcher + reset to the beginning (red ✕ restores your real save) ===== */
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+function saveSum(j){let s={};try{s=JSON.parse(j||'{}')||{}}catch(e){}if(!j)return'empty';return `${s.wins||0} wins · ${s.matches||0} matches · Abbott ${s.abbot?'✓':'✗'} · Boss ${s.bossU?'✓':'✗'}${s.bossBeat?' · beaten '+Object.keys(s.bossBeat).length:''} · Samuel ${s.sOut?'away':(s.sw||0)+'/3'} · ${(s.cust||[]).length} created`}
+function labStart(){if(!LS.get('dc_real')){save();LS.set('dc_real',LS.get('dc')||'{}')}LS.set('dc_lab','1')}
+function labExit(){const r=LS.get('dc_real');if(r!=null)LS.set('dc',r);LS.del('dc_real');LS.del('dc_lab');LS.del('dc_labname');location.reload()}
+function saveLab(){document.querySelectorAll('#slab').forEach(x=>x.remove());save();const d=document.createElement('div');d.id='slab';const cur=LS.get('dc'),inLab=!!LS.get('dc_lab');
+ d.innerHTML=`<div class="slbox"><button class="slx" id="slx" title="Exit test saves — restore my real save">✕</button><h2>💾 SAVE FILES</h2><p>${inLab?'You are testing on <b>'+esc(LS.get('dc_labname')||'a test save')+'</b>. Your real save is safe — press the red ✕ to go back to it.':'Switch saves or start from the beginning to test. Your real save is backed up first, and the red ✕ always brings it back.'}</p>
+ <div class="slcur"><b>Playing now:</b> ${esc(saveSum(cur))}</div>${inLab?`<div class="slcur real"><b>Your real save:</b> ${esc(saveSum(LS.get('dc_real')))}</div>`:''}
+ <div class="slslots">${[1,2,3].map(i=>{const v=LS.get('dc_slot_'+i);return`<div class="sls"><b>SLOT ${i}</b><small>${esc(saveSum(v))}</small><div><button data-sv="${i}">Save here</button><button data-ld="${i}" ${v?'':'disabled'}>Load</button><button data-cl="${i}" ${v?'':'disabled'} class="slc">Clear</button></div></div>`}).join('')}</div>
+ <div class="mrow"><button id="slreset" class="slreset">⟲ RESET TO THE BEGINNING<small>Play as a brand-new player</small></button><button id="slclose">Close</button></div></div>`;document.body.appendChild(d);
+ $('#slclose').onclick=()=>d.remove();$('#slx').onclick=async()=>{if(!LS.get('dc_lab')){d.remove();return}if(await ask('Exit test saves and go back to your real save?','YES, RESTORE','CANCEL'))labExit()};
+ d.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{save();LS.set('dc_slot_'+b.dataset.sv,LS.get('dc')||'{}');sfx('compile');toast('Saved to slot '+b.dataset.sv);saveLab()});
+ d.querySelectorAll('[data-ld]').forEach(b=>b.onclick=async()=>{if(!await ask('Load slot '+b.dataset.ld+'? The game will restart.','LOAD','CANCEL'))return;labStart();LS.set('dc',LS.get('dc_slot_'+b.dataset.ld));LS.set('dc_labname','Slot '+b.dataset.ld);location.reload()});
+ d.querySelectorAll('[data-cl]').forEach(b=>b.onclick=async()=>{if(await ask('Clear slot '+b.dataset.cl+'?','CLEAR','CANCEL')){LS.del('dc_slot_'+b.dataset.cl);saveLab()}});
+ $('#slreset').onclick=async()=>{if(!await ask('Start from the very beginning as a new player? Your real save is kept safe.','RESET','CANCEL'))return;labStart();LS.set('dc','{}');LS.set('dc_labname','a fresh start');location.reload()}}
+(function(){const b=$('#opbadge');if(b){const s=document.createElement('button');s.className='opsv';s.textContent='💾 SAVES';s.title='Save files';s.onclick=e=>{e.stopPropagation();saveLab()};b.insertBefore(s,b.querySelector('.opx'))}
+ if(LS.get('dc_lab')){const t=document.createElement('div');t.id='labbar';t.innerHTML=`<span>🧪 TEST SAVE: <b>${esc(LS.get('dc_labname')||'test')}</b></span><button class="lbs">💾 Saves</button><button class="lbx" title="Exit test saves — restore my real save">✕</button>`;document.body.appendChild(t);t.querySelector('.lbs').onclick=saveLab;t.querySelector('.lbx').onclick=async()=>{if(await ask('Exit test saves and go back to your real save?','YES, RESTORE','CANCEL'))labExit()}}})();
+(function(){const b=$('#kok'),k0=b.onclick;b.onclick=async function(){const v=$('#ki').value;const r=await k0.apply(this,arguments);try{const ob=$('#opbadge');if(ob)ob.style.display=OPDEV?'inline-block':'none'}catch(e){}try{if(v&&await sha(v.toUpperCase().replace(/[^A-Z0-9]/g,''))===LDEV_H&&OPDEV)setTimeout(()=>toast('Tap 💾 SAVES on the purple badge to switch save files'),600)}catch(e){}return r}})();
 
 const doAct2=doAct;doAct=async function(a,t,c){if(c&&c.t=='asc'){await ascend(a);ruleAfterAct(a);hud();return}const s0=t&&t.stun;const r=await doAct2(a,t,c);if(t&&t.stun&&!s0)t.trapBy=a;return r};
 
