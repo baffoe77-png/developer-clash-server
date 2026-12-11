@@ -5,7 +5,7 @@
 const crypto=require('crypto'),fs=require('fs'),path=require('path'),vm=require('vm');
 /* ---------- roster: read the real fighter data out of the built game page ---------- */
 function loadRoster(file){const s=fs.readFileSync(file,'utf8');const a=s.indexOf('const mv='),b=s.indexOf('const F=['),c=s.indexOf('const mk=');if(a<0||b<0||c<0)throw new Error('roster not found in '+file);
- const code=s.slice(a,s.indexOf('\n',a))+'\n'+s.slice(b,c)+'\nthis.F=F;this.DCRULE=DCRULE;';const ctx={};vm.runInNewContext(code,ctx,{timeout:1000});ctx.F.DCRULE=ctx.DCRULE;return ctx.F}
+ const code=s.slice(a,s.indexOf('\n',a))+'\n'+s.slice(b,c)+'\nthis.F=F;this.DCRULE=DCRULE;this.XFP=XFP;this.SCR=SCR;this.XFSTAGE2=XFSTAGE2;';const ctx={};vm.runInNewContext(code,ctx,{timeout:1000});ctx.F.DCRULE=ctx.DCRULE;ctx.F.XFP=ctx.XFP;ctx.F.SCR=ctx.SCR;ctx.F.XFSTAGE2=ctx.XFSTAGE2;return ctx.F}
 const EL=['fire','lightning','flowers','plants','water','ice','light','darkness','wind','earth','poison','sound','crystal','metal'];
 const MS={blast:[20,1.9,'cblast'],beam:[25,2.2,'beam'],ball:[25,2.2,'orb'],punch:[20,1.9,'punch'],shield:[15,0,'shieldx'],barrage:[35,2.7,'cbarrage']},US={nova:'orb',mega:'beam',storm:'cbarrage'};
 const txt=(v,n)=>String(v==null?'':v).replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,n);
@@ -22,43 +22,47 @@ const code6=()=>{let c;do{c=[...crypto.randomBytes(6)].map(b=>ALPH[b%ALPH.length
 const rnd=()=>Math.random();
 function fighterState(d){const sam=d.id=='samuel';return{hp:d.hp*(sam?1.1:1.4),max:d.hp*(sam?1.1:1.4),atk:d.atk*(sam?1:1.15),en:0,cg:0,def:1,blk:0,dg:0,ch:0,xf:0,stun:0,cd:{},boost:0}}
 function createAPI(opts){const roster=loadRoster(opts.page),getRole=opts.getRole||(()=>'none'),log=opts.log||(()=>{});
-const byId=Object.fromEntries(roster.map(d=>[d.id,d]));const DR=roster.DCRULE,official=roster.filter(d=>!d.boss);
+const byId=Object.fromEntries(roster.map(d=>[d.id,d]));const DR=roster.DCRULE,XFP=roster.XFP||{},SCR=roster.SCR||{dur:3,dmg:.1,deb:.1,dis:1},XS2=roster.XFSTAGE2||{},official=roster.filter(d=>!d.boss);
 const rm=(r,k)=>{let v=0;if(r&&r.rule)r.rule.mods.forEach(id=>{const q=DR.MODS[id];if(q&&q[k])v+=q[k]});return v};
 function ruleMatch(r,name){const n=String(name).toLowerCase().replace(/[^a-z]/g,'');let best=null;(r.set.rules||[]).forEach(x=>{if(n.startsWith(x.p)&&(!best||x.p.length>best.p.length))best=x});return best&&byId[best.id]?best.id:null}
 function defFor(fighter){if(fighter&&fighter.custom)return customDef(fighter.custom);const d=byId[fighter&&fighter.id];return d||byId.kuroga}
 function snapshot(r){return{t:'state',code:r.code,mode:r.mode,set:r.set,locked:r.locked,paused:r.paused,round:r.round,started:r.started,host:r.host,turn:r.turn,royale:r.royale?{phase:r.royale.phase,waiting:r.royale.alive.filter(id=>!r.royale.picks[id])}:null,
  battles:[...r.battles.values()].map(b=>({id:b.id,type:b.type,members:b.members,teams:b.teams,active:b.order?b.order[b.ti%b.order.length]:null,deadline:b.deadline,startAt:b.startAt,stats:b.stats,t0:b.t0})),
- rule:r.rule?{text:r.rule.text,mods:r.rule.mods}:null,players:[...r.players.values()].map(p=>({id:p.id,name:p.name,fighter:p.fighter,dn:p.alias||p.def.n,alias:p.alias||null,goat:!!p.f.goat,asc:!!p.f.asc,team:p.team,status:p.status,online:!!p.sock,st:p.st,dev:!!p.dev,hp:Math.round(p.f.hp),max:Math.round(p.f.max),en:Math.round(p.f.en),cg:p.f.cg,xf:p.f.xf,cd:p.f.cd,battle:p.battle,pending:p.pending?p.pending.from:null,outgoing:p.outgoing||null,watch:p.watch||null,muted:!!(r.muted&&r.muted[p.cid||p.id])}))}}
+ rule:r.rule?{text:r.rule.text,mods:r.rule.mods}:null,players:[...r.players.values()].map(p=>({id:p.id,name:p.name,fighter:p.fighter,dn:p.alias||p.def.n,alias:p.alias||null,goat:!!p.f.goat,gmax:!!p.f.gmax,scr:p.f.scr||0,scrDis:p.f.scrDis||0,xs2:!!p.f.xs2,prUsed:!!p.f.prUsed,asc:!!p.f.asc,team:p.team,status:p.status,online:!!p.sock,st:p.st,dev:!!p.dev,hp:Math.round(p.f.hp),max:Math.round(p.f.max),en:Math.round(p.f.en),cg:p.f.cg,xf:p.f.xf,cd:p.f.cd,battle:p.battle,pending:p.pending?p.pending.from:null,outgoing:p.outgoing||null,watch:p.watch||null,muted:!!(r.muted&&r.muted[p.cid||p.id])}))}}
 function send(p,o){if(p.sock)try{p.sock.write(wsFrame(JSON.stringify(o)))}catch{}}
 function bcast(r,o){const f=wsFrame(JSON.stringify(o));for(const p of r.players.values())if(p.sock)try{p.sock.write(f)}catch{}}
 const push=r=>bcast(r,snapshot(r));
 function resetF(p){p.f=fighterState(p.def);if(p.dev)devBoost(p,true);const ru=p.rm&&p.rm.rule;if(ru)ru.mods.forEach(id=>{const q=DR.MODS[id];if(!q)return;if(q.hp){p.f.max*=q.hp;p.f.hp=p.f.max}if(q.atk)p.f.atk*=q.atk})}
 function devBoost(p,on){const F=p.f;if(!F)return;if(on&&!F.dvb){F.dvb=1;const r=F.hp/F.max;F.max*=1.25;F.hp=F.max*r}else if(!on&&F.dvb){F.dvb=0;const r=F.hp/F.max;F.max/=1.25;F.hp=F.hp>0?Math.max(1,F.max*r):0}}
 /* ---- combat (authoritative) ---- */
-function act(r,a,t,kind,mi){const F=a.f,T=t.f,ev={a:a.id,t:t.id,kind,move:null,dmg:0,miss:false,notes:[]};F.blk=0;F.dg=0;const rand=()=>.9+rnd()*.2;let m=null;
- const hit=(raw)=>{if(T.dg&&rnd()<.65+rm(r,'dodge')){ev.miss=true;if(t.def.id=='hakuto'&&F.hp>0){const c=Math.round(F.hp*.45);F.hp-=c;ev.counter=c;ev.notes.push('WHOOP')}return 0}let d=raw;if(T.adef){d*=.12;T.adef=0;ev.notes.push('ABSOLUTE DEFENSE BROKEN')}else if(T.blk)d*=T.blk>1?.12:.35;d=Math.round(d/(T.def||1));T.hp=Math.max(0,T.hp-d);T.en=Math.min(100,T.en+10);ev.dmg+=d;return d};
+function act(r,a,t,kind,mi,choice){const F=a.f,T=t.f,ev={a:a.id,t:t.id,kind,move:null,dmg:0,miss:false,notes:[]};F.blk=0;F.dg=0;const rand=()=>.9+rnd()*.2;let m=null;
+ const hit=(raw)=>{if(T.dg&&rnd()<.65+rm(r,'dodge')){ev.miss=true;if(t.def.id=='hakuto'&&F.hp>0){const c=Math.round(F.hp*.45);F.hp-=c;ev.counter=c;ev.notes.push('WHOOP')}return 0}const XA=XFP[a.def.id],XT=XFP[t.def.id];let d=raw;if(F.xf===1&&XA)d*=(kind=='sp'?XA.s:kind=='ul'?XA.u:kind=='atk'?XA.a:1)*((kind=='sp'||kind=='ul')&&F.xs2?1.1:1);if(T.xf===1&&XT)d/=XT.d;if(F.scr>0)d*=1-SCR.deb;if(T.scr>0)d/=1-SCR.deb;if(T.adef){d*=.12;T.adef=0;ev.notes.push('ABSOLUTE DEFENSE BROKEN')}else if(T.blk)d*=T.blk>1?.12:.35;d=Math.round(d/(T.def||1));T.hp=Math.max(0,T.hp-d);T.en=Math.min(100,T.en+10);ev.dmg+=d;return d};
+ if(F.scrDis>0&&['atk','sp','ul'].includes(kind))return{err:'Disoriented — you can only Block, Dodge or Charge this turn'};
  const tk=a.def.id=='taro'?1+Math.min(1000,F.cg||0)/1000:1;
  if(kind=='atk'){hit(F.atk*(F.ch?1.6:1)*rand()*(F.boost?1.1:1)*(F.dvb?1.25:1)*tk);F.ch=0;F.en=Math.min(100,F.en+14)}
  else if(kind=='ch'){F.ch=1;F.en=Math.min(100,F.en+30);F.cg=Math.min(1000,F.cg+100);if(F.cg>=1000){const d=Math.round(T.hp*.5);T.hp-=d;ev.dmg=d;ev.notes.push('MAX CHARGE BLAST');F.cg=0}}
  else if(kind=='blk'){F.blk=1;F.en=Math.min(100,F.en+10)}else if(kind=='dg'){F.dg=1;F.en=Math.min(100,F.en+10)}
  else if(kind=='asc'){if(!a.def.ascN)return{err:'This fighter cannot ascend'};if(F.asc)return{err:'Already ascended'};if(F.en<100)return{err:'Ascension needs 100 energy'};F.asc=1;F.en=0;F.atk*=1.2;F.def=Math.max(F.def||1,1.2);ev.notes.push(a.def.ascN)}
- else if(kind=='dxf'){if(F.xf!==1)return{err:'Not transformed'};F.xf=0;F.atk/=1.35*1.15;F.max/=1.2*1.15;F.hp=Math.max(1,Math.min(F.max,F.hp/1.38));if(!F.xft)F.xfUsed=0;F.xft=0;ev.notes.push('DE-TRANSFORMED')}
- else if(kind=='xf'){if(F.xf||F.xfUsed)return{err:'Already transformed'};F.xf=1;F.xfUsed=1;F.xft={abbot:3,vix:2}[a.def.id]||0;F.atk*=1.15;F.max*=1.15;F.atk*=1.35;const old=F.max;F.max*=1.2;F.hp=Math.min(F.max,F.hp+old*.15)}
- else if(kind=='sp'||kind=='ul'){m=kind=='ul'?a.def.ul:a.def.sp[mi|0];if(!m)return{err:'Unknown move'};if(m.goat&&!F.goat)return{err:'Only while THE DEVELOPER power-up is active'};if(m.asc&&!F.asc)return{err:'Only while ascended'};ev.move=kind=='ul'?'ul':mi|0;
+ else if(kind=='dxf'){if(F.xf!==1)return{err:'Not transformed'};if(a.def.id=='abbot')return{err:'Dr. Abbott stays transformed for the whole match'};F.xf=0;F.xs2=0;F.atk/=1.35*1.15;F.max/=1.2*1.15;F.hp=Math.max(1,Math.min(F.max,F.hp/1.38));if(!F.xft)F.xfUsed=0;F.xft=0;ev.notes.push('DE-TRANSFORMED')}
+ else if(kind=='xf'){if(F.xf||F.xfUsed)return{err:'Already transformed'};F.xf=1;F.xfUsed=1;F.xft={vix:2}[a.def.id]||0;F.atk*=1.15;F.max*=1.15;F.atk*=1.35;const old=F.max;F.max*=1.2;F.hp=Math.min(F.max,F.hp+old*.15)}
+ else if(kind=='sp'||kind=='ul'){m=kind=='ul'?a.def.ul:a.def.sp[mi|0];if(!m)return{err:'Unknown move'};if(m.goat&&!F.goat)return{err:'Only while THE DEVELOPER power-up is active'};if(m.asc&&!F.asc)return{err:'Only while ascended'};if(m.xo&&F.xf!==1)return{err:'Only while transformed'};ev.move=kind=='ul'?'ul':mi|0;
   if(m.dev&&!a.dev)return{err:'This ability needs developer access'};if(kind=='ul'&&F.en<100)return{err:'Ultimate needs 100 energy'};if(kind=='sp'&&F.en<m.cost)return{err:'Not enough energy'};if(F.cd[m.n]>0)return{err:'On cooldown'};
   F.en=kind=='ul'?0:F.en-m.cost;if(m.cd)F.cd[m.n]=m.cd+1;const mult=m.m*(F.ch?1.6:1);F.ch=0;const k=m.k;
-  if(k=='goat'){F.goat=1;if(r.set.bal)hit(F.atk*4);else{ev.dmg=Math.ceil(T.hp);T.hp=0;ev.notes.push('THE DEVELOPER')}}
+  if(k=='goat'){const ch=[1,2,3].includes(choice)?choice:2;ev.choice=ch;if(ch==1){if(!F.goat){F.goat=1;F.atk*=1.15*1.35;F.def=Math.max(F.def||1,1.4)}F.en=20;ev.notes.push('THE DEVELOPER — POWER-UP')}else if(ch==3){F.goat=1;F.gmax=1;F.atk*=2;F.def=2;F.en=100;ev.notes.push('SECRET MAXIMUM POWER')}else{F.goat=1;if(r.set.bal)hit(F.atk*4);else{ev.dmg=Math.ceil(T.hp);T.hp=0;ev.notes.push('THE DEVELOPER')}}}
   else if(k=='fivehead'){const d=Math.round(T.hp*.35);T.hp-=d;ev.dmg=d}
   else if(k=='cage'||k=='tfreeze'){if(m.det){const c=Math.round(F.hp*.1);F.hp-=c;ev.self=c}T.stun=1;ev.notes.push('TRAPPED');if(m.m)hit(F.atk*m.m*rand())}
   else if(['shieldx','celshield','authority','aura','adef'].includes(k)){F.blk=2;if(k=='adef')F.adef=1;if(k=='aura')F.hp=Math.min(F.max,F.hp+F.max*.12)}
+  else if(k=='scramble'){hit(F.atk*m.m*rand());if(T.hp>0){if(t.def.id=='samuel')ev.notes.push('SAMUEL IS IMMUNE');else if(T.scr>0){T.scr=SCR.dur;ev.notes.push('SCRAMBLE REFRESHED')}else{const d=Math.round(T.max*SCR.dmg);T.hp=Math.max(0,T.hp-d);ev.dmg+=d;T.scr=SCR.dur;T.scrDis=SCR.dis;ev.scr='new';ev.notes.push('SYSTEM SCRAMBLED')}}}
+  else if(k=='precover'){if(F.prUsed)return{err:'Partial Recovery was already used this match'};F.prUsed=1;const g=Math.max(0,Math.min(F.max*.18,F.max*.85-F.hp));F.hp+=g;ev.heal=Math.round(g)}
   else if(k=='heal'||k=='rewind'){F.hp=Math.min(F.max,F.hp+F.max*.22)}
   else if(k=='phoenix'){F.atk*=1.2;F.hp=Math.min(F.max,F.hp+F.max*.18)}
   else if(['wings','catxf','bless'].includes(k)){F.atk*=1.12}
   else if(k=='codex'){if(!a.dev)return{err:'This ability needs developer access'};F.atk*=2;F.def=2}
-  else if(m.m>0)hit(F.atk*mult*rand()*(['ifist','x_taro_0','x_taro_2'].includes(k)?tk:1));
+  else if(m.m>0){if(XS2[k]&&F.xf===1&&!F.xs2){F.xs2=1;ev.notes.push('STAGE 2')}hit(F.atk*mult*rand()*(['ifist','x_taro_0','x_taro_2'].includes(k)?tk:1))}
  }else return{err:'Unknown action'};
  if(F.xft&&kind!='xf'){F.xft--;if(!F.xft){F.xf=0;F.atk/=1.35*1.15;F.max/=1.2*1.15;F.hp=Math.min(F.hp,F.max);ev.notes.push('FORM ENDED')}}
  if(r.rule){const en=rm(r,'en'),hl=rm(r,'heal'),cg=rm(r,'cg');if(en)F.en=Math.min(100,F.en+en);if(hl&&F.hp>0)F.hp=Math.min(F.max,F.hp+F.max*hl);if(cg)F.cg=Math.min(990,F.cg+cg)}
+ if(F.xf===1&&kind!='xf')F.en=Math.min(100,F.en+4);if(F.scr>0&&kind!='xf'){if(F.scrDis>0&&!['atk','sp','ul'].includes(kind))F.scrDis--;F.scr--;if(!F.scr){F.scrDis=0;ev.notes.push('SYSTEM RESTORED')}}
  for(const n in F.cd)if(F.cd[n]>0)F.cd[n]--;ev.hpA=Math.round(F.hp);ev.hpT=Math.round(T.hp);return{ev}}
 const BADW=/f+u+c+k|sh[i1]t|b[i1]tch|\ba+s+s+(hole)?\b|d[i1]ck|pussy|cunt|nigg|fag|retard|\bslut|\bwhore|porn|\bsex\b|kys|kill yourself/gi;
 function cleanChat(t){return String(t==null?'':t).replace(/[\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim().slice(0,200).replace(BADW,m=>'*'.repeat(m.length))}
@@ -129,7 +133,7 @@ function handle(ws,raw){let m;try{m=JSON.parse(raw)}catch{return}if(!m||typeof m
    const chk=validate(me,kind,m.move);if(chk)return err(chk);R.picks[me.id]={target:t.id,kind,move:m.move|0};send(me,{t:'picked'});if(R.alive.every(id=>R.picks[id]))resolveRoyale(r);else push(r);return}
   const b=r.battles.get(me.battle);if(!b)return err('You are not in a battle');if(b.startAt&&Date.now()<b.startAt-300)return err('Get ready — the fight is about to begin');if(b.order[b.ti%b.order.length]!==me.id)return err('It is not your turn');if(!t||!b.members.includes(t.id)||t===me||t.f.hp<=0)return err('Pick a valid opponent');
   if(b.type=='team'&&!r.set.ff){const mine=b.teams[0].includes(me.id)?b.teams[0]:b.teams[1];if(mine.includes(t.id))return err('Friendly fire is off')}
-  const res=act(r,me,t,kind,m.move);if(res.err)return err(res.err);if(b.stats&&b.stats[me.id]){const S_=b.stats[me.id];S_.moves++;if(res.ev.dmg){S_.dmg+=res.ev.dmg;S_.hits++}if(res.ev.miss)S_.miss++}bcast(r,{t:'event',ev:{...res.ev,battle:b.id}});for(const x of [t,me])if(x.f.hp<=0&&(b.type=='turn'))eliminated(r,x,x===t?me:t);return advance(r,b)}
+  const res=act(r,me,t,kind,m.move,m.choice|0);if(res.err)return err(res.err);if(b.stats&&b.stats[me.id]){const S_=b.stats[me.id];S_.moves++;if(res.ev.dmg){S_.dmg+=res.ev.dmg;S_.hits++}if(res.ev.miss)S_.miss++}bcast(r,{t:'event',ev:{...res.ev,battle:b.id}});for(const x of [t,me])if(x.f.hp<=0&&(b.type=='turn'))eliminated(r,x,x===t?me:t);return advance(r,b)}
  case'revoke':{if(!['perm','own15','revoke'].includes(ws.role))return err('Only the owner can end developer access');const targets=m.id==='all'?[...r.players.values()]:[r.players.get(m.id)].filter(Boolean);for(const p of targets){if(p.sk&&opts.endSession)opts.endSession(p.sk);p.dev=false;devBoost(p,false);send(p,{t:'devRevoked'})}if(m.id==='all'&&opts.endAll)opts.endAll();log('class-revoke',{room:r.code,n:targets.length});return push(r)}
  case'rule':{if(!me.chosen)return err('Only the Chosen One can rewrite a rule');if(r.rule)return err('A rule has already been rewritten this match');const c=DR.check(m.text,[...r.players.values()].map(p=>p.name));if(!c.ok)return err(c.msg);r.rule={text:c.text,mods:c.mods,by:me.name};for(const p of r.players.values())if(!p.battle)resetF(p);log('class-rule',{room:r.code});bcast(r,{t:'event',ev:{kind:'rewritten',text:c.text,a:me.id}});return push(r)}
  case'rename':{if(!me.chosen||me.def.id!='samuel')return err('Only the Chosen One can rename Samuel');const c=DR.name(m.name);if(!c.ok)return err(c.msg);me.alias=c.name;me.chosen=false;bcast(r,{t:'event',ev:{kind:'renamed',a:me.id,name:c.name}});return push(r)}
