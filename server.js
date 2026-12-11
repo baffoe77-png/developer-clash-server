@@ -15,6 +15,8 @@ if(process.argv[2]=='init'){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const k='
 if(!PERM_HASH){console.error('DC_PERM_HASH is not set. Run "node server.js init" first.');process.exit(1)}
 fs.mkdirSync(DATA,{recursive:true});const DB=path.join(DATA,'db.json'),LOG=path.join(DATA,'audit.log');
 let db={sessions:{},grants:{},devices:{}};try{db=JSON.parse(fs.readFileSync(DB,'utf8'))}catch{}
+const SGF=path.join(DATA,'suggestions.json');let SGD=null;const sugg=()=>{if(!SGD){try{SGD=JSON.parse(fs.readFileSync(SGF,'utf8'))}catch{SGD={}}SGD.list=SGD.list||[];SGD.votes=SGD.votes||{};SGD.ed=SGD.ed||{};SGD.rate=SGD.rate||{}}return SGD};const saveSugg=()=>{const t=SGF+'.tmp';fs.writeFileSync(t,JSON.stringify(SGD));fs.renameSync(t,SGF)};
+const SG_BAD=/\b(fuck|shit|bitch|cunt|nigg|fag|retard|whore|slut|dick|pussy|kill yourself|kys)/i;
 const save=()=>{const t=DB+'.tmp';fs.writeFileSync(t,JSON.stringify(db));fs.renameSync(t,DB)};
 const audit=(ev,d)=>fs.appendFileSync(LOG,JSON.stringify({t:new Date().toISOString(),ev,...d})+'\n');
 const sha=x=>crypto.createHash('sha256').update(x).digest('hex'),now=()=>Date.now();
@@ -52,6 +54,23 @@ const server=http.createServer(async(r,res)=>{hdr(r,res);const u=new URL(r.url,'
   if(p=='/api/match'&&r.method=='POST'){const d=device(r,res);d.matches=Math.min(1000,d.matches+1);save();return J(res,200,{ok:true})}
   if(p=='/api/free'&&r.method=='POST'){const d=device(r,res);if(d.freeUsed)return J(res,403,{error:'The free reward was already claimed.'});if(d.matches<3)return J(res,403,{error:'Complete three matches first.'});d.freeUsed=true;const id=crypto.randomBytes(32).toString('base64url');db.sessions[sha(id)]={role:'free',createdAt:now(),expiresAt:now()+FREE_MS,label:'free reward',grant:null,device:null};save();setCookie(res,'dcs',id,FREE_MS+60e3);audit('free-claimed',{ip});return J(res,200,{role:'free',expiresAt:now()+FREE_MS,serverNow:now(),remainingMs:FREE_MS})}
   if(p=='/api/logout'&&r.method=='POST'){if(S)delete db.sessions[S.key];save();setCookie(res,'dcs','',0);return J(res,200,{ok:true})}
+
+  /* ---- suggestions box: anyone can submit and vote; only the owner approves, rejects or picks the winner ---- */
+  if(p.startsWith('/api/sugg')){const SG=sugg(),owner=S&&(S.role=='perm'||S.role=='own15'),bid=String(b.bid||u.searchParams.get('bid')||'').replace(/[^\w-]/g,'').slice(0,40),iph=sha('sg'+ip).slice(0,16);
+   const pub=x=>({id:x.id,title:x.title,desc:x.desc,votes:x.votes,ts:x.ts,status:x.status,mine:!!bid&&x.bid===bid,voted:!!bid&&!!(SG.votes[x.id]||{})[bid]});
+   if(p=='/api/sugg'&&r.method=='GET'){const list=SG.list.filter(x=>x.status=='ok'||owner||(bid&&x.bid===bid&&x.status=='pending'));const ev=k=>({votes:Object.keys(SG.ed[k]||{}).filter(x=>x[0]=='b').length,voted:!!bid&&!!(SG.ed[k]||{})['b'+bid]});
+    return J(res,200,{list:list.map(pub),winner:SG.winner||null,editions:{basketball:ev('basketball'),football:ev('football')},mod:!!owner})}
+   if(p=='/api/sugg/submit'&&r.method=='POST'){const t=String(b.title||'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,60),d=String(b.desc||'').replace(/[\u0000-\u001f<>]/g,' ').trim().slice(0,400);
+    if(t.length<4)return J(res,400,{error:'Please give your idea a title (at least 4 letters).'});if(d.length<10)return J(res,400,{error:'Please describe your idea (at least 10 letters).'});if(SG_BAD.test(t+' '+d))return J(res,400,{error:'Please keep suggestions friendly.'});
+    const n=now(),rk='b'+(bid||iph);SG.rate[rk]=(SG.rate[rk]||[]).filter(x=>n-x<3600e3);SG.rate[iph]=(SG.rate[iph]||[]).filter(x=>n-x<3600e3);if(SG.rate[rk].length>=3)return J(res,429,{error:'You can submit 3 ideas per hour. Try again later.'});if(SG.rate[iph].length>=40)return J(res,429,{error:'Lots of ideas are coming from your network right now. Try again later.'});
+    const norm=x=>x.toLowerCase().replace(/[^a-z0-9]/g,'');if(SG.list.some(x=>x.status!='rejected'&&norm(x.title)==norm(t)))return J(res,409,{error:'Someone already suggested that! Vote for it instead.'});
+    SG.rate[iph].push(n);if(rk!==iph)SG.rate[rk].push(n);const x={id:crypto.randomBytes(6).toString('hex'),title:t,desc:d,votes:0,ts:n,status:'pending',bid:bid||null,iph};SG.list.push(x);if(SG.list.length>500)SG.list.shift();saveSugg();audit('sugg-new',{id:x.id});return J(res,200,{ok:true,item:pub(x)})}
+   if(p=='/api/sugg/vote'&&r.method=='POST'){const vlimit=()=>{const n=now(),k='v'+iph;SG.rate[k]=(SG.rate[k]||[]).filter(x=>n-x<3600e3);if(SG.rate[k].length>=300)return true;SG.rate[k].push(n);return false};if(!bid)return J(res,400,{error:'Missing browser id'});const ed=['basketball','football'].includes(b.edition)?b.edition:null;
+    if(ed){const v=SG.ed[ed]=SG.ed[ed]||{};if(v['b'+bid])return J(res,409,{error:'You already voted for this edition.'});if(vlimit())return J(res,429,{error:'Too many votes from your network. Try again later.'});v['b'+bid]=1;saveSugg();return J(res,200,{ok:true,votes:Object.keys(v).length})}
+    const x=SG.list.find(q=>q.id===b.id&&q.status=='ok');if(!x)return J(res,404,{error:'That suggestion is not open for voting.'});const v=SG.votes[x.id]=SG.votes[x.id]||{};if(v[bid])return J(res,409,{error:'You already voted for this one.'});if(x.bid===bid)return J(res,400,{error:'You cannot vote for your own idea.'});if(vlimit())return J(res,429,{error:'Too many votes from your network. Try again later.'});v[bid]=1;x.votes++;saveSugg();return J(res,200,{ok:true,votes:x.votes})}
+   if(p=='/api/sugg/mod'&&r.method=='POST'){if(!owner){audit('sugg-mod-denied',{ip});return J(res,403,{error:'Only the developer can moderate suggestions.'})}const x=SG.list.find(q=>q.id===b.id);if(!x)return J(res,404,{error:'Not found'});
+    if(b.action=='approve')x.status='ok';else if(b.action=='reject')x.status='rejected';else if(b.action=='delete'){SG.list=SG.list.filter(q=>q!==x);if(SG.winner===x.id)SG.winner=null}else if(b.action=='winner'){if(x.status!='ok')return J(res,400,{error:'Approve it first.'});SG.winner=SG.winner===x.id?null:x.id}else return J(res,400,{error:'Unknown action'});saveSugg();audit('sugg-mod',{id:x.id,a:b.action});return J(res,200,{ok:true})}
+   return J(res,404,{error:'Not found'})}
   /* ---- admin: permanent developer sessions only; checked server-side on every call ---- */
   if(p.startsWith('/api/admin/')){const owner=S&&(S.role=='perm'||S.role=='own15'),rev=S&&S.role=='revoke';
    if(p=='/api/admin/end-all'&&r.method=='POST'&&(owner||rev)){const n=endAllDev(S.role);return J(res,200,{ok:true,ended:n})}
@@ -70,6 +89,6 @@ const server=http.createServer(async(r,res)=>{hdr(r,res);const u=new URL(r.url,'
  let f=p=='/'?'/index.html':p;f=path.normalize(f).replace(/^(\.\.[/\\])+/,'');const full=path.join(__dirname,'public',f);if(!full.startsWith(path.join(__dirname,'public')))return J(res,403,{error:'Forbidden'});
  fs.readFile(full,(e,d)=>{if(e){res.writeHead(404);return res.end('Not found')}res.writeHead(200,{'Content-Type':full.endsWith('.html')?'text/html; charset=utf-8':'application/octet-stream'});res.end(d)})});
 /* Class Mode multiplayer (WebSockets on /class, same origin so dev sessions are recognised) */
-let CLS=null;try{CLS=require('./class.js').createAPI({page:path.join(__dirname,'public','index.html'),getRole:r=>{const s=session(r);return s?s.role:'none'},sessKey:sessKeyOf,endSession:k=>{const ok=endDevSession(k,'class-revoke');save();return ok},endAll:()=>endAllDev('class-revoke'),log:audit,hostGrace:+process.env.DC_HOST_GRACE_MS||60000,dropAfter:+process.env.DC_DROP_MS||120000})}catch(e){console.error('Class Mode disabled:',e.message)}
+let CLS=null;try{CLS=require('./class.js').createAPI({page:path.join(__dirname,'public','index.html'),getRole:r=>{const s=session(r);return s?s.role:'none'},sessKey:sessKeyOf,endSession:k=>{const ok=endDevSession(k,'class-revoke');save();return ok},endAll:()=>endAllDev('class-revoke'),log:audit,hostGrace:+process.env.DC_HOST_GRACE_MS||20000,dropAfter:+process.env.DC_DROP_MS||45000})}catch(e){console.error('Class Mode disabled:',e.message)}
 server.on('upgrade',(req,sock)=>{if(!CLS||!CLS.upgrade(req,sock))sock.destroy()});
 server.listen(PORT,()=>console.log('Developer Clash server on :'+PORT));
