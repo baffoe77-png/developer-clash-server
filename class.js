@@ -42,11 +42,12 @@ function act(r,a,t,kind,mi){const F=a.f,T=t.f,ev={a:a.id,t:t.id,kind,move:null,d
  else if(kind=='ch'){F.ch=1;F.en=Math.min(100,F.en+30);F.cg=Math.min(1000,F.cg+100);if(F.cg>=1000){const d=Math.round(T.hp*.5);T.hp-=d;ev.dmg=d;ev.notes.push('MAX CHARGE BLAST');F.cg=0}}
  else if(kind=='blk'){F.blk=1;F.en=Math.min(100,F.en+10)}else if(kind=='dg'){F.dg=1;F.en=Math.min(100,F.en+10)}
  else if(kind=='asc'){if(!a.def.ascN)return{err:'This fighter cannot ascend'};if(F.asc)return{err:'Already ascended'};if(F.en<100)return{err:'Ascension needs 100 energy'};F.asc=1;F.en=0;F.atk*=1.2;F.def=Math.max(F.def||1,1.2);ev.notes.push(a.def.ascN)}
- else if(kind=='xf'){if(F.xf||F.xfUsed)return{err:'Already transformed'};F.xf=1;F.xfUsed=1;F.xft={abbot:3,vix:2}[a.def.id]||0;F.atk*=1.35;const old=F.max;F.max*=1.2;F.hp=Math.min(F.max,F.hp+old*.15)}
- else if(kind=='sp'||kind=='ul'){m=kind=='ul'?a.def.ul:a.def.sp[mi|0];if(!m)return{err:'Unknown move'};if(m.goat&&!F.goat)return{err:'Only while THE GOAT power-up is active'};if(m.asc&&!F.asc)return{err:'Only while ascended'};ev.move=kind=='ul'?'ul':mi|0;
+ else if(kind=='dxf'){if(F.xf!==1)return{err:'Not transformed'};F.xf=0;F.atk/=1.35*1.15;F.max/=1.2*1.15;F.hp=Math.max(1,Math.min(F.max,F.hp/1.38));if(!F.xft)F.xfUsed=0;F.xft=0;ev.notes.push('DE-TRANSFORMED')}
+ else if(kind=='xf'){if(F.xf||F.xfUsed)return{err:'Already transformed'};F.xf=1;F.xfUsed=1;F.xft={abbot:3,vix:2}[a.def.id]||0;F.atk*=1.15;F.max*=1.15;F.atk*=1.35;const old=F.max;F.max*=1.2;F.hp=Math.min(F.max,F.hp+old*.15)}
+ else if(kind=='sp'||kind=='ul'){m=kind=='ul'?a.def.ul:a.def.sp[mi|0];if(!m)return{err:'Unknown move'};if(m.goat&&!F.goat)return{err:'Only while THE DEVELOPER power-up is active'};if(m.asc&&!F.asc)return{err:'Only while ascended'};ev.move=kind=='ul'?'ul':mi|0;
   if(m.dev&&!a.dev)return{err:'This ability needs developer access'};if(kind=='ul'&&F.en<100)return{err:'Ultimate needs 100 energy'};if(kind=='sp'&&F.en<m.cost)return{err:'Not enough energy'};if(F.cd[m.n]>0)return{err:'On cooldown'};
   F.en=kind=='ul'?0:F.en-m.cost;if(m.cd)F.cd[m.n]=m.cd+1;const mult=m.m*(F.ch?1.6:1);F.ch=0;const k=m.k;
-  if(k=='goat'){F.goat=1;if(r.set.bal)hit(F.atk*4);else{ev.dmg=Math.ceil(T.hp);T.hp=0;ev.notes.push('THE GOAT')}}
+  if(k=='goat'){F.goat=1;if(r.set.bal)hit(F.atk*4);else{ev.dmg=Math.ceil(T.hp);T.hp=0;ev.notes.push('THE DEVELOPER')}}
   else if(k=='fivehead'){const d=Math.round(T.hp*.35);T.hp-=d;ev.dmg=d}
   else if(k=='cage'||k=='tfreeze'){if(m.det){const c=Math.round(F.hp*.1);F.hp-=c;ev.self=c}T.stun=1;ev.notes.push('TRAPPED');if(m.m)hit(F.atk*m.m*rand())}
   else if(['shieldx','celshield','authority','aura','adef'].includes(k)){F.blk=2;if(k=='adef')F.adef=1;if(k=='aura')F.hp=Math.min(F.max,F.hp+F.max*.12)}
@@ -56,7 +57,7 @@ function act(r,a,t,kind,mi){const F=a.f,T=t.f,ev={a:a.id,t:t.id,kind,move:null,d
   else if(k=='codex'){if(!a.dev)return{err:'This ability needs developer access'};F.atk*=2;F.def=2}
   else if(m.m>0)hit(F.atk*mult*rand()*(['ifist','x_taro_0','x_taro_2'].includes(k)?tk:1));
  }else return{err:'Unknown action'};
- if(F.xft&&kind!='xf'){F.xft--;if(!F.xft){F.xf=0;F.atk/=1.35;F.max/=1.2;F.hp=Math.min(F.hp,F.max);ev.notes.push('FORM ENDED')}}
+ if(F.xft&&kind!='xf'){F.xft--;if(!F.xft){F.xf=0;F.atk/=1.35*1.15;F.max/=1.2*1.15;F.hp=Math.min(F.hp,F.max);ev.notes.push('FORM ENDED')}}
  if(r.rule){const en=rm(r,'en'),hl=rm(r,'heal'),cg=rm(r,'cg');if(en)F.en=Math.min(100,F.en+en);if(hl&&F.hp>0)F.hp=Math.min(F.max,F.hp+F.max*hl);if(cg)F.cg=Math.min(990,F.cg+cg)}
  for(const n in F.cd)if(F.cd[n]>0)F.cd[n]--;ev.hpA=Math.round(F.hp);ev.hpT=Math.round(T.hp);return{ev}}
 function eliminated(r,p,killer){if(p.status=='ELIMINATED')return;p.status='ELIMINATED';p.st.l++;if(killer)killer.st.el++;bcast(r,{t:'event',ev:{kind:'elim',a:p.id}})}
@@ -125,7 +126,7 @@ function handle(ws,raw){let m;try{m=JSON.parse(raw)}catch{return}if(!m||typeof m
  case'setfighter':{if(!hostOnly())return;const p=r.players.get(m.id),d=byId[m.fid];if(!p||!d||d.boss)return err('Unknown fighter');if(p.battle)return err('Wait until their battle ends');p.def=d;p.fighter={id:d.id};p.alias=null;p.chosen=false;resetF(p);bcast(r,{t:'event',ev:{kind:'assigned',a:p.id,dn:d.n,how:'host'}});return push(r)}
  case'ping':return send(me,{t:'pong'});
  }}
-function validate(p,kind,mi){if(!['atk','sp','ul','ch','blk','dg','xf','asc'].includes(kind))return'Unknown action';if(kind=='asc'&&(!p.def.ascN||p.f.asc||p.f.en<100))return'Ascension needs 100 energy';if(kind=='sp'){const m=p.def.sp[mi|0];if(!m)return'Unknown move';if(m.dev&&!p.dev)return'This ability needs developer access';if(m.goat&&!p.f.goat)return'Only while THE GOAT power-up is active';if(m.asc&&!p.f.asc)return'Only while ascended';if(p.f.en<m.cost)return'Not enough energy';if(p.f.cd[m.n]>0)return'On cooldown'}if(kind=='ul'&&p.f.en<100)return'Ultimate needs 100 energy';if(kind=='xf'&&(p.f.xf||p.f.xfUsed))return'Already transformed';return null}
+function validate(p,kind,mi){if(!['atk','sp','ul','ch','blk','dg','xf','asc','dxf'].includes(kind))return'Unknown action';if(kind=='dxf'&&p.f.xf!==1)return'Not transformed';if(kind=='asc'&&(!p.def.ascN||p.f.asc||p.f.en<100))return'Ascension needs 100 energy';if(kind=='sp'){const m=p.def.sp[mi|0];if(!m)return'Unknown move';if(m.dev&&!p.dev)return'This ability needs developer access';if(m.goat&&!p.f.goat)return'Only while THE DEVELOPER power-up is active';if(m.asc&&!p.f.asc)return'Only while ascended';if(p.f.en<m.cost)return'Not enough energy';if(p.f.cd[m.n]>0)return'On cooldown'}if(kind=='ul'&&p.f.en<100)return'Ultimate needs 100 energy';if(kind=='xf'&&(p.f.xf||p.f.xfUsed))return'Already transformed';return null}
 function onClose(ws){const r=ws.room;if(!r)return;const p=r.players.get(ws.pid);if(!p||p.sock!==ws.sock)return;p.sock=null;
  if(r.host===p.id){r.hostGone=true;r.paused=true;r.battles.forEach(b=>clearTimeout(b.tm));clearTimeout(r.rtm);bcast(r,{t:'event',ev:{kind:'hostAway'}});r.hostTm=setTimeout(()=>{const next=[...r.players.values()].find(x=>x.sock&&x.id!==p.id);if(next){r.host=next.id;r.hostGone=false;r.paused=false;r.battles.forEach(b=>armTimer(r,b));bcast(r,{t:'event',ev:{kind:'hostTransfer',a:next.id}})}push(r)},opts.hostGrace||60000)}
  p.gone=setTimeout(()=>{if(!p.sock&&!p.battle){r.players.delete(p.id);push(r)}if(![...r.players.values()].some(x=>x.sock)){clearTimeout(r.hostTm);rooms.delete(r.code)}},opts.dropAfter||120000);push(r)}
