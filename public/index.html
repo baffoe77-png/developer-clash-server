@@ -583,6 +583,16 @@ body.tbreveal #top>:not(b){animation:tbgold 1.5s cubic-bezier(.2,.9,.3,1.2) both
 body.tbreveal #top>:nth-child(2){animation-delay:0.00s}body.tbreveal #top>:nth-child(3){animation-delay:0.08s}body.tbreveal #top>:nth-child(4){animation-delay:0.16s}body.tbreveal #top>:nth-child(5){animation-delay:0.24s}body.tbreveal #top>:nth-child(6){animation-delay:0.32s}body.tbreveal #top>:nth-child(7){animation-delay:0.40s}body.tbreveal #top>:nth-child(8){animation-delay:0.48s}body.tbreveal #top>:nth-child(9){animation-delay:0.56s}body.tbreveal #top>:nth-child(10){animation-delay:0.64s}body.tbreveal #top>:nth-child(11){animation-delay:0.72s}body.tbreveal #top>:nth-child(12){animation-delay:0.80s}body.tbreveal #top>:nth-child(13){animation-delay:0.88s}body.tbreveal #top>:nth-child(14){animation-delay:0.96s}body.tbreveal #top>:nth-child(15){animation-delay:1.04s}
 @keyframes tbgold{0%{opacity:0;transform:translateY(-14px) scale(.6);background:#ffd36a;color:#2a1800;border-color:#fff3c4;box-shadow:0 0 0 #ffb020}35%{opacity:1;transform:translateY(0) scale(1.1);background:#ffd36a;color:#2a1800;border-color:#fff3c4;box-shadow:0 0 22px #ffb020}70%{transform:scale(1);background:#ffd36a;color:#2a1800;box-shadow:0 0 14px #ffb020}100%{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){body.tbreveal #top>:not(b){animation:tbgoldrm 1.2s both}@keyframes tbgoldrm{0%,60%{background:#ffd36a;color:#2a1800}100%{}}}
+#hsfad{position:fixed;left:0;right:0;top:6%;z-index:949;display:flex;justify-content:center;pointer-events:none;opacity:0;transform:translateY(-20px);transition:opacity .35s,transform .35s}#hsfad.in{opacity:1;transform:none}#hsfad.out{opacity:0}
+#hsfad .hfa{position:relative;max-width:min(620px,92vw);text-align:center;background:linear-gradient(135deg,#0c2a2a,#1a1040);border:2px solid #5ff0d8;border-radius:16px;padding:12px 18px;box-shadow:0 0 30px #5ff0d866}
+#hsfad i{position:absolute;top:-10px;right:14px;background:#f33;color:#fff;font:900 11px Rajdhani,sans-serif;font-style:normal;padding:2px 8px;border-radius:8px}
+#hsfad b{display:block;font:clamp(18px,3.4vw,30px) Bungee,Impact,sans-serif;color:#5ff0d8;text-shadow:0 0 14px #5ff0d8}#hsfad span{display:block;color:#ddd;font:600 15px Rajdhani,system-ui,sans-serif;margin-top:4px}
+#cstorm{position:fixed;inset:0;z-index:890;pointer-events:none;perspective:900px;overflow:hidden}#cstorm .card{position:absolute;transform-style:preserve-3d;backface-visibility:visible;transition:none!important;animation:none!important}
+.card.broken{animation:none!important}.card.broken.brkg{transform:skewX(var(--sk)) translateX(5px);clip-path:inset(30% 0 35% 0)}
+.begrnd{font:700 14px Rajdhani,system-ui,sans-serif;letter-spacing:.25em;color:#9fd8ff;margin:-4px 0 2px}
+.begbadge{display:inline-block;font:900 10px Rajdhani,sans-serif;letter-spacing:.15em;background:#2a8a4a;color:#fff;border-radius:6px;padding:2px 7px;margin-bottom:4px}.begbadge.adv{background:#a06a00}
+#begok:disabled{opacity:.45}
+
 </style>
 
 
@@ -721,6 +731,12 @@ var XFSTAGE2={kz_giant:1,kr_giant:1,gm_giant:1},SCR={dur:3,dmg:.10,deb:.10,dis:1
 var EYE={name:['','CRESCENT','HALF-MOON','TOTAL ECLIPSE'],dodge:[0,.12,.18,.25],atk:[1,1,1.15,1.25],def:[1,1,1,1.15],ctr:[0,.5,.7,.9]};
 (function(){const k=F.find(d=>d.id=='kuroha');if(k)k.sp.push(mv('Eclipse Eye',30,0,'#c9b8ff','eeye',{row:'t'}),mv('Eclipse Gaze',45,3.4,'#e8e0ff','egaze',{eye3:1,cd:2}));
  const z=F.find(d=>d.id=='kazeo');if(z)z.sp.push(mv('Storm Fang',25,2.3,'#5ff0d8','kz_fang'),mv('Thousand Gale Bloom',50,2.2,'#a8fff0','kz_bloom',{st2:1,cd:3}))})();
+
+/* ===== Rook — an original beginner fighter: only 4 simple specials (also read by the class server) ===== */
+F.push({id:'rook',n:'Rook',t:'The Rising Rookie',tag:'ROOKIE',th:'light',c:'#5fd6ff',h:'#1d3550',r:'#13263a',skin:'#e6b98f',hp:360,atk:22,acc:'band',xn:'ROOKIE SURGE',beginner:1,
+ sp:[mv('Rookie Jab',15,1.7,'#5fd6ff','punch'),mv('Spark Shot',20,1.9,'#7fe8ff','cblast'),mv('Guard Up',15,0,'#9cf','shieldx',{sty:'hex'}),mv('Combo Rush',30,2.4,'#5fd6ff','cbarrage')],
+ ul:mv('Rising Star Strike',100,4.4,'#bff','beam',{big:1})});
+if(typeof XFP!=='undefined')XFP.rook={a:1.08,d:1.1,s:1.1,u:1.1};
 
 const mk=(d,s)=>{const f=mk0(d,s);if(S.boost&&!d.boss){f.max*=1.1;f.hp=f.max;f.ab=1.1}return f};
 const mk0=(d,s)=>({d,hp:d.hp*(d.id=='samuel'?1.1:1.4),max:d.hp*(d.id=='samuel'?1.1:1.4),cg:0,def:1,en:0,atk:d.atk*(d.id=='samuel'?1:1.15),x:s?720:240,y:425,dir:s?-1:1,ox:0,oy:0,rot:0,sc:1,xf:0,blk:0,dg:0,ch:0,fl:0,pa:0,al:1});
@@ -2236,8 +2252,8 @@ async function useMe(){if(window.USEME_ON||!samAvail())return;window.USEME_ON=1;
  const sw=document.createElement('div');sw.id='useswarm';sw.innerHTML=[...Array(S.rmo?40:140)].map((_,i)=>`<span style="left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${Math.random()*.6}s">${['</>','{ }','01','=>','if','fn()',';'][i%7]}</span>`).join('');document.body.appendChild(sw);sfx('digi');await sleep(1600);
  const br=document.createElement('div');br.id='usebrain';br.innerHTML='<div class="ubtxt">ENTERING YOUR BRAIN…</div><div class="ubcore">USE SAMUEL</div>';document.body.appendChild(br);sfx('rumble');await sleep(1400);
  [z,sw,br].forEach(x=>x.remove());let mr={won:false};try{mr=await mindStruggle()}catch(e){console.error(e)}window.USEME_ON=0;
- if(mr.won){ban(mr.strong?'YOU REPELLED SAMUEL':'YOU RESISTED SAMUEL',1600,'#8f8');S.noSam=0;if(mr.strong){S.badges=Object.assign({},S.badges||{},{mind:1})}save();document.querySelectorAll('#grid .card').forEach(c=>{c.classList.remove('umcrack','umjump');c.style.removeProperty('--r')});setTimeout(()=>menu(),1700);return}
- ban('SAMUEL HAS CHOSEN YOU',1600,'#3af');await sleep(900);begin(F.find(d=>d.id=='samuel'))}
+ if(mr.won){S.umRes=1;save();ban(mr.strong?'YOU REPELLED SAMUEL':'YOU RESISTED SAMUEL',1600,'#8f8');S.noSam=0;if(mr.strong){S.badges=Object.assign({},S.badges||{},{mind:1})}save();document.querySelectorAll('#grid .card').forEach(c=>{c.classList.remove('umcrack','umjump');c.style.removeProperty('--r')});setTimeout(()=>menu(),1700);return}
+ S.umRes=0;save();ban('SAMUEL HAS CHOSEN YOU',1600,'#3af');await sleep(900);begin(F.find(d=>d.id=='samuel'))}
 /* Absolute Defense: stays up until Samuel is attacked */
 const hurt1=hurt;hurt=function(a,t,d){if(t&&t.adefOn&&!window.VISUAL&&!(t.dg)){const b0=t.blk;t.blk=2;const r=hurt1(a,t,d);t.blk=b0;t.adefOn=0;txt('ABSOLUTE DEFENSE BROKEN',t.x+t.ox,t.y-190,'#4cf');sp(t.x+t.ox,t.y-80,24,'#4cf',7,.7);sfx('glass');return r}return hurt1(a,t,d)};
 const dF4=dF;dF=function(f){dF4(f);if(f.adefOn&&f.al>.1){X.save();X.globalAlpha=f.al*(.55+.15*Math.sin(T*4));X.strokeStyle='#4cf';X.shadowColor='#4cf';X.shadowBlur=18;X.lineWidth=3;const cx=f.x+f.ox,cy=f.y+f.oy-80*f.sc;X.beginPath();for(let i=0;i<6;i++){const an=i*1.047+T*.5;X.lineTo(cx+Math.cos(an)*80*f.sc,cy+Math.sin(an)*100*f.sc)}X.closePath();X.stroke();X.fillStyle='rgba(70,200,255,.12)';X.fill();X.restore()}};
@@ -3495,7 +3511,7 @@ function eyeAd(){document.querySelectorAll('#eyeadv').forEach(x=>x.remove());con
 
 /* ===== m41: NINJA HAND SIGNS — mandatory sign sequence before Kazeo's and Kuroha's special moves and ultimates ===== */
 const SEALS=[{k:'MOON',c:'#c9b8ff',key:'1'},{k:'GALE',c:'#5ff0d8',key:'2'},{k:'TIDE',c:'#4ab0ff',key:'3'},{k:'EMBER',c:'#ff8a3a',key:'4'},{k:'STONE',c:'#c9a06a',key:'5'},{k:'THUNDER',c:'#ffe14a',key:'6'}];
-const SIGNERS=['kazeo','kuroha'];const SIGNCFG={secs:5,secsRM:8};
+const SIGNERS=['kazeo','kuroha','gamaro'];const SIGNCFG={secs:5,secsRM:8};
 function sealIcon(g,i,x,y,s,lit){const S_=SEALS[i];g.save();g.translate(x,y);g.scale(s,s);g.fillStyle=lit?S_.c:'#2a2440';g.strokeStyle=lit?'#fff':S_.c;g.lineWidth=3;g.beginPath();g.arc(0,0,30,0,6.283);g.fill();g.stroke();g.fillStyle=lit?'#120b28':'#fff';g.strokeStyle=g.fillStyle;g.lineWidth=4;g.lineCap='round';
  // two stylised hands, a different finger shape per seal
  const fingers=[[[-6,-18],[6,-18]],[[-10,-16],[0,-22],[10,-16]],[[-12,-8],[12,-8]],[[-4,-20],[4,-20],[-12,-12]],[[0,-20]],[[-10,-18],[10,-6]]][i];g.beginPath();g.ellipse(-7,6,8,11,-.2,0,6.283);g.ellipse(7,6,8,11,.2,0,6.283);g.fill();fingers.forEach(([fx,fy])=>{g.beginPath();g.moveTo(fx*.4,-2);g.lineTo(fx,fy);g.stroke()});g.restore()}
@@ -3516,14 +3532,14 @@ function handSigns(d,m,auto){return new Promise(res=>{const seq=signSeq(d,m),rm=
 const dF41=dF;dF=function(f){dF41(f);if(f.signing&&f.al>.2){X.save();X.globalCompositeOperation='lighter';const x=f.x+f.ox+f.dir*20*f.sc,y=f.y+f.oy-75*f.sc;X.fillStyle=f.d.c;X.globalAlpha=.5+.4*Math.sin(T*20);X.beginPath();X.arc(x,y,12*f.sc,0,6.283);X.fill();X.restore()}};
 async function signGate(a,m,human){a.signing=1;try{return await handSigns(a.d,m,!human)}finally{a.signing=0}}
 /* offline (1P + 2P): mandatory before every special move and ultimate */
-const doAct41=doAct;doAct=async function(a,t,c){if(!window.VISUAL&&isSigner(a)&&c&&(c.t=='sp'||c.t=='ul')&&c.m&&mode=='battle'){const human=a===P||(M2()&&a===E);if(human&&!S.hsIntro){S.hsIntro=1;save();await new Promise(r=>{$('#ix').textContent='Next';info('🤲 HAND SIGNS','Kazeo and Kuroha weave lightning-fast hand signs before every special move and ultimate. Giant hands flash through the seals, then the move casts by itself — no tapping needed.');const iv=setInterval(()=>{if(getComputedStyle($('#info')).display=='none'){clearInterval(iv);$('#ix').textContent='Close';r()}},200)})}
+const doAct41=doAct;doAct=async function(a,t,c){if(!window.VISUAL&&isSigner(a)&&c&&(c.t=='sp'||c.t=='ul')&&c.m&&mode=='battle'){const human=a===P||(M2()&&a===E);if(human&&!S.hsIntro){S.hsIntro=1;save();await new Promise(r=>{$('#ix').textContent='Next';info('🤲 HAND SIGNS','Kazeo, Kuroha and Gamaro weave lightning-fast hand signs before every special move and ultimate. Giant hands flash through the seals first — then the move casts and hits. No tapping needed.');const iv=setInterval(()=>{if(getComputedStyle($('#info')).display=='none'){clearInterval(iv);$('#ix').textContent='Close';r()}},200)})}
  const ok=await signGate(a,c.m,human);if(!ok){if(human){busy=false;try{ui()}catch(e){}}return'cancel'}}return doAct41.apply(this,arguments)};
 /* Class Mode: you sign before the move is sent; everyone else sees the signs being woven */
 const onAct41=onAct;onAct=async function(x){try{const me=CL&&CL.me;if(me&&isSigner(me.f)&&x&&(x.kind=='sp'||x.kind=='ul')){const m=x.kind=='ul'?me.d.ul:me.d.sp[x.move];if(m){const ok=await signGate(me.f,m,true);if(!ok)return onControls()}}}catch(e){}return onAct41(x)};
 const playEvent41=playEvent;playEvent=async function(ev){try{if(ev&&(ev.kind=='sp'||ev.kind=='ul')&&watching(ev)&&CL.me&&ev.a!==CL.me.id){const a=CL.players.find(p=>p.id===ev.a);if(a&&isSigner(a.f)){const m=ev.kind=='ul'?a.d.ul:a.d.sp[ev.move];if(m)await signGate(a.f,m,false)}}}catch(e){}return playEvent41(ev)};
 /* advertise */
-try{WN.splice(1,0,['🤲','NINJA HAND SIGNS','Kazeo and Kuroha now weave lightning-fast hand signs before every special move and ultimate — giant hands flash through six original seals (MOON, GALE, TIDE, EMBER, STONE, THUNDER), then the move casts.'])}catch(e){}
-const title41=title;title=function(){const r=title41.apply(this,arguments);try{const row=$('#sadrow');if(row&&!$('#hsad')){const b=document.createElement('button');b.id='hsad';b.className='sad';b.style.setProperty('--c','#5ff0d8');b.innerHTML='<i>NEW</i><b>🤲 NINJA HAND SIGNS</b><small>Kazeo &amp; Kuroha flash through seals before every special · tap to watch</small>';b.onclick=()=>{ac();SFX.sel();const d=F.find(x=>x.id=='kazeo');handSigns(d,d.ul,false)};row.prepend(b)}}catch(e){}return r};
+try{WN.splice(1,0,['🤲','NINJA HAND SIGNS','Kazeo, Kuroha and Gamaro weave lightning-fast hand signs before every special move and ultimate — giant hands flash through six original seals (MOON, GALE, TIDE, EMBER, STONE, THUNDER), then the move casts and hits.'])}catch(e){}
+const title41=title;title=function(){const r=title41.apply(this,arguments);try{const row=$('#sadrow');if(row&&!$('#hsad')){const b=document.createElement('button');b.id='hsad';b.className='sad';b.style.setProperty('--c','#5ff0d8');b.innerHTML='<i>NEW</i><b>🤲 NINJA HAND SIGNS</b><small>Kazeo, Kuroha &amp; Gamaro flash through seals before every special · tap to watch</small>';b.onclick=()=>{ac();SFX.sel();const d=F.find(x=>x.id=='kazeo');handSigns(d,d.ul,false)};row.prepend(b)}}catch(e){}return r};
 
 /* ===== m42: GIANT HAND-SIGN CINEMATIC — after the seals are entered, huge hands weave each one, then the move casts ===== */
 const HPOSE=[
@@ -3560,14 +3576,14 @@ function bigHands(d,seq){return new Promise(res=>{
  const pre={};const hand=(i,mir)=>{const k=i+(mir?'r':'l');if(pre[k])return pre[k];const c=document.createElement('canvas');c.width=HW;c.height=HH;const x=c.getContext('2d');x.translate(OX,OY);drawBigHand(x,HPOSE[i],mir,sk,sleeve,wrap,SEALS[i].c,.157,s);return pre[k]=c};
  [...new Set(seq)].forEach(i=>{hand(i,false);hand(i,true)});
  const bg=document.createElement('canvas');bg.width=w;bg.height=h;{const x=bg.getContext('2d');x.fillStyle='rgba(4,3,10,.86)';x.fillRect(0,0,w,h);const gr=x.createRadialGradient(w/2,h*.55,10,w/2,h*.55,Math.max(w,h)*.6);gr.addColorStop(0,ca(d.c,.4));gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,w,h)}
- const n=seq.length,per=rm?140:70,flur=per*n,tot=flur+(rm?380:560),R=Math.min(w,h)*.36,cx=w/2,cy=h*.62;const parts=[];let last=-1,t0=performance.now(),run=true;
+ const n=seq.length,per=rm?31:15.5,flur=per*n,tot=flur+(rm?380:480),R=Math.min(w,h)*.36,cx=w/2,cy=h*.62;const parts=[];let last=-1,t0=performance.now(),run=true;
  const ease=x=>1-Math.pow(1-Math.min(1,Math.max(0,x)),3),lerp=(a,b,k)=>a+(b-a)*k;
  const put=(i,mir,x,y,a,sc)=>{if(a<=.01)return;g.globalAlpha=a;const c=hand(i,mir);g.drawImage(c,x-OX*sc,y-OY*sc,HW*sc,HH*sc)};
  const loop=now=>{if(!run)return;const el=now-t0,t=el/1000,fin=el>=flur,k=Math.min(n-1,Math.floor(el/per)),q=fin?1:(el-k*per)/per,cur=seq[k],prv=k>0?seq[k-1]:cur,col=fin?d.c:SEALS[cur].c;
   g.clearRect(0,0,w,h);g.globalAlpha=Math.min(1,el/160);g.drawImage(bg,0,0);
   /* seal ring */
   g.save();g.translate(cx,h*.5);g.rotate(t*(fin?7:3));g.strokeStyle=col;g.globalAlpha=.55;g.lineWidth=4;g.beginPath();g.arc(0,0,R,0,6.283);g.stroke();for(let j=0;j<12;j++){g.rotate(.5236);g.fillStyle=col;g.fillRect(R-6,-3,22,6)}g.restore();
-  if(k!==last&&!fin){last=k;tone(700+cur*90,.035,'square',.035);if(!rm&&parts.length<70)for(let j=0;j<4;j++)parts.push({x:cx,y:cy-150*s,vx:(Math.random()-.5)*12,vy:-Math.random()*9-2,l:1,c:SEALS[cur].c})}
+  if(k!==last&&!fin){last=k;if(k%3==0)tone(700+cur*90,.03,'square',.03);if(!rm&&parts.length<70)for(let j=0;j<4;j++)parts.push({x:cx,y:cy-150*s,vx:(Math.random()-.5)*12,vy:-Math.random()*9-2,l:1,c:SEALS[cur].c})}
   /* glide from the previous pose into the new one, cross-fading the two paintings */
   const e=ease(q*1.8),A=HPOSE[prv],B=HPOSE[cur],dx=lerp(A.dx,B.dx,e)*s,dy=lerp(A.dy,B.dy,e)*s,ent=ease(el/180),slide=(1-ent)*w*.35;
   const sc=fin?1+ease((el-flur)/(tot-flur))*.22:1+.035*(1-e);
@@ -3743,6 +3759,88 @@ function qmTick(){const mb=$('#modebar');if(mb&&!$('#m5')){const b=document.crea
  const row=$('#sadrow');if(row&&!$('#qmad')){const c=document.createElement('button');c.id='qmad';c.className='sad';c.style.setProperty('--c','#ffd36a');c.innerHTML='<i>NEW</i><b>⚡ QUICK MATCH</b><small>Team up vs harder and harder bosses, or fight a real player · tap to play</small>';c.onclick=()=>{ac();quickMenu()};row.prepend(c)}}
 setInterval(qmTick,500);setTimeout(qmTick,60);
 try{WN.splice(1,0,['⚡','QUICK MATCH','Get matched with a real player online — phone or computer. Team up in CO-OP BOSS RUSH against bosses that get harder every wave, or go 1-on-1 in VERSUS. No typing chat — just quick reactions like GG!'])}catch(e){}
+
+/* ===== m51: hand signs 4.5x faster + "4.5x faster hand signs" advert in the intro, right before the speed-up prompt ===== */
+async function hsFastAd(ok){const o=document.createElement('div');o.id='hsfad';o.innerHTML='<div class="hfa"><i>NEW</i><b>🤲 HAND SIGNS — NOW 4.5× FASTER</b><span>Kazeo, Kuroha &amp; Gamaro flash through their seals in a blur — then the move hits.</span></div>';document.body.appendChild(o);void o.offsetWidth;o.classList.add('in');try{sfx('star')}catch(e){}
+ try{await sleep(1000);if(!ok())throw 0;const d=F.find(x=>x.id=='kazeo'),base=signSeq(d,d.ul),seq=[];for(let r=0;r<4;r++)seq.push(...base);await bigHands(d,seq);if(!ok())throw 0;await sleep(1200)}finally{o.classList.add('out');await sleep(300);o.remove()}}
+const gettingBored51=gettingBored;gettingBored=async function(ok){if(ok&&ok())await hsFastAd(ok);return gettingBored51.apply(this,arguments)};
+
+/* ===== m52: SAMUEL EVENT — "NO!" when you resist, a real-looking tornado, smooth 3D card spin, dizzy fighters next match ===== */
+let DUSTSP=null;function dustSprite(){if(DUSTSP)return DUSTSP;const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(150,140,125,.6)');gr.addColorStop(.6,'rgba(110,100,90,.24)');gr.addColorStop(1,'rgba(90,85,80,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);return DUSTSP=c}
+function realTornado(g,cx,by,ty,t,I,lite){const Wd=g.canvas.width,H=by-ty,N=lite?22:46,DS=dustSprite();g.save();
+ const sky=g.createLinearGradient(0,0,0,by);sky.addColorStop(0,`rgba(18,20,26,${.88*I})`);sky.addColorStop(.55,`rgba(42,45,52,${.55*I})`);sky.addColorStop(1,`rgba(58,55,50,${.28*I})`);g.fillStyle=sky;g.fillRect(0,0,Wd,g.canvas.height);
+ for(let i=0;i<(lite?14:30);i++){const a=t*.6+i*2.4,r=(.3+(i%7)/7)*Math.min(Wd*.55,620),s=120+(i%5)*44;g.globalAlpha=I*.8;g.drawImage(DS,cx+Math.cos(a)*r-s/2,ty-30+Math.sin(a)*r*.12-s*.3,s,s*.6)}
+ const sway=u=>Math.sin(t*1.1+u*2.6)*38*u+Math.sin(t*2.3+u*5)*10*u,maxW=Math.min(260,Wd*.22);
+ for(let i=0;i<N;i++){const u=i/(N-1),y=by-H*u,w=14+Math.pow(u,1.7)*maxW,x=cx+sway(u);
+  g.globalAlpha=I*(.32+.4*(1-u*.5));g.fillStyle=`rgb(${(70+u*22)|0},${(67+u*20)|0},${(62+u*17)|0})`;g.beginPath();g.ellipse(x,y,w,w*.22+3,0,0,6.283);g.fill();
+  const sp=t*(7-u*3.5)+i*.7;g.strokeStyle=`rgba(${(195-u*45)|0},${(188-u*45)|0},${(176-u*45)|0},${I*(.32+.22*Math.sin(i))})`;g.lineWidth=2+u*2.5;
+  for(let k=0;k<(lite?1:2);k++){const a0=(sp+k*Math.PI)%6.283;g.beginPath();g.ellipse(x,y,w*.96,w*.2+2,0,a0,a0+1.1);g.stroke()}}
+ for(let i=0;i<(lite?20:56);i++){const a=t*(2.2+(i%5)*.3)+i*12.99,r=30+((i*37)%150),yy=by-((i*53)%70)-Math.abs(Math.sin(t*2+i))*44,z=Math.sin(a),s=2+(i%4)*2;g.globalAlpha=I*(.5+.4*z);g.fillStyle=i%3?'#3a332c':'#6b5d4c';g.fillRect(cx+Math.cos(a)*r,yy+z*8,s,s*.7)}
+ for(let i=0;i<(lite?6:14);i++){const a=t*1.5+i*.9,r=60+(i%5)*35,s=90+(i%3)*50;g.globalAlpha=I*.55;g.drawImage(DS,cx+Math.cos(a)*r-s/2,by-20-s*.25+Math.sin(a)*10,s,s*.5)}
+ g.globalAlpha=I*.22;g.strokeStyle='#cfd3d8';g.lineWidth=1.5;for(let i=0;i<(lite?6:16);i++){const y=((i*97)%by)+20,x=((t*900+i*211)%(Wd+400))-200;g.beginPath();g.moveTo(x,y);g.lineTo(x+120+(i%3)*60,y+6);g.stroke()}
+ if(!lite&&!S.nf&&(Math.sin(t*5.3)+Math.sin(t*7.9))>1.75){g.globalAlpha=I*.45;g.fillStyle='#e8ecff';g.fillRect(0,0,Wd,ty+40)}
+ g.restore()}
+async function cardStorm(grid,cards,sc){const rm=S.rmo||S.rs,lite=rm||(typeof GFXL!=='undefined'&&GFXL<2);
+ const cv=document.createElement('canvas');cv.id='samvort';cv.width=innerWidth;cv.height=innerHeight;document.body.appendChild(cv);const g=cv.getContext('2d');
+ const layer=document.createElement('div');layer.id='cstorm';document.body.appendChild(layer);const cx=innerWidth/2,by=innerHeight*.92,ty=innerHeight*.06;
+ const src=cards.map(c=>c.getBoundingClientRect());cards.forEach(c=>c.style.visibility='hidden');
+ const order=cards.slice().sort(()=>Math.random()-.5),create=grid.querySelector('.create');order.forEach(c=>grid.insertBefore(c,create||null));if(sc&&order.length)grid.insertBefore(sc,order[(Math.random()*order.length)|0]);
+ const dst=cards.map(c=>c.getBoundingClientRect());
+ const fly=cards.map((c,i)=>{const r=src[i],k=c.cloneNode(true);k.classList.add('tfly');k.classList.remove('broken');k.style.cssText+=`;position:absolute;left:0;top:0;width:${r.width}px;height:${r.height}px;margin:0;visibility:visible;will-change:transform,opacity;transform:translate3d(${r.left}px,${r.top}px,0)`;layer.appendChild(k);return{k,r,d:dst[i],a:Math.random()*6.283,h:.15+Math.random()*.8,sp:.8+Math.random()*.6,ry:Math.random()*360,tz:(Math.random()-.5)*2}});
+ try{sfx('rumble');sfx('spin')}catch(e){}
+ const D=rm?1800:4200,t0=performance.now(),ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2,back=x=>{const c1=1.4,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)},maxW=Math.min(260,innerWidth*.22);
+ const orbit=(f,p)=>{const u=f.h,y=by-(by-ty)*u,w=(14+Math.pow(u,1.7)*maxW)*1.3+40,ang=f.a+p*f.sp*14;return{x:cx+Math.cos(ang)*w,y:y+Math.sin(ang)*w*.22,z:Math.sin(ang),ang}};
+ await new Promise(done=>{const st=n=>{const el=n-t0,p=Math.min(1,el/D),t=el/1000,I=Math.min(1,el/500)*(p>.9?Math.max(0,1-(p-.9)/.1):1);g.clearRect(0,0,cv.width,cv.height);realTornado(g,cx,by,ty,t,I,lite);
+   fly.forEach((f,i)=>{const sx=f.r.left+f.r.width/2,sy=f.r.top+f.r.height/2;let x,y,s,rx,ry,rz,op=1,z=1;
+    if(p<.22){const q=ease(p/.22),o=orbit(f,p);x=sx+(o.x-sx)*q;y=sy+(o.y-sy)*q;s=1-.3*q;rx=q*40;ry=q*f.ry;rz=q*f.tz*90;op=1-(o.z<0?.4*q:0);z=o.z}
+    else if(p<.78){const o=orbit(f,p);x=o.x;y=o.y;s=.6+.3*(o.z+1)/2;rx=Math.sin(t*3+i)*55;ry=(o.ang*57.3+f.ry)%360;rz=Math.sin(t*2+i)*30;op=o.z<0?.5:1;z=o.z}
+    else{const q=back(Math.min(1,(p-.78)/.22)),qc=Math.min(1,q),o=orbit(f,.78),s0=.6+.3*(o.z+1)/2,dx=f.d.left+f.d.width/2,dy=f.d.top+f.d.height/2;x=o.x+(dx-o.x)*q;y=o.y+(dy-o.y)*q;s=s0+(1-s0)*qc;rx=55*(1-qc);ry=(1-qc)*360;rz=0}
+    f.k.style.transform=`translate3d(${(x-f.r.width/2).toFixed(1)}px,${(y-f.r.height/2).toFixed(1)}px,0) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg) rotateZ(${rz.toFixed(1)}deg) scale(${s.toFixed(3)})`;f.k.style.opacity=op;f.k.style.zIndex=z<0?1:3});
+   p<1?requestAnimationFrame(st):done()};requestAnimationFrame(st)});
+ cards.forEach(c=>c.style.visibility='');layer.remove();cv.remove();try{sfx('boom')}catch(e){}shake(16);
+ cards.forEach(c=>{c.classList.add('broken');c.style.setProperty('--sk',((Math.random()-.5)*14)+'deg')});if(sc){sc.style.visibility='';sc.classList.remove('samdis');sc.classList.add('samback')}}
+samSatisfied=async function(){const grid=$('#grid');if(!grid||window.SAMSAT_ON)return;window.SAMSAT_ON=1;try{const resisted=!!S.umRes;S.umRes=0;save();
+ const cards=[...grid.querySelectorAll('.card')].filter(c=>!c.classList.contains('create')),sc=cards.find(c=>/Samuel/.test(c.textContent)&&/Developer/i.test(c.textContent))||cards.find(c=>/Samuel/.test(c.textContent));
+ if(resisted){shake(22);try{sfx('thunder');sfx('warn')}catch(e){}await samPop(['<b style="font-size:1.6em;color:#f44">NO!</b>','YOU DON\'T GET TO RESIST ME.'],1300)}else await samPop(['AHH…','<b>NOW I\'M SATISFIED.</b>'],1700);
+ if(sc){sc.classList.add('samred');try{sfx('warn')}catch(e){}await sleep(700);sc.classList.add('samdis');try{sfx('glass')}catch(e){}await sleep(500)}
+ await cardStorm(grid,cards.filter(c=>c!==sc),sc);
+ if(resisted)await samPop(['AHH…','<b>NOW I\'M SATISFIED.</b>'],1700);
+ S.dizzyNext=1;save();toast('😵 The tornado left every fighter dizzy — your next match will be wobbly!')}finally{window.SAMSAT_ON=0}};
+/* broken cards glitch one at a time (cheap) instead of every card animating forever — this was the menu lag */
+setInterval(()=>{if(S.rmo||document.hidden)return;const b=[...document.querySelectorAll('#grid .card.broken')];if(!b.length)return;const c=b[(Math.random()*b.length)|0];c.classList.add('brkg');setTimeout(()=>c.classList.remove('brkg'),170)},1300);
+/* dizzy: every fighter wobbles with stars circling their head for the first match after the tornado */
+const begin52=begin;begin=function(d,keep){const r=begin52.apply(this,arguments);try{if(S.dizzyNext){S.dizzyNext=0;save();window.DIZZY=1;setTimeout(()=>{if(window.DIZZY&&mode=='battle')ban('😵 EVERYONE IS DIZZY!<br><small style="font-size:.45em">THE TORNADO LEFT EVERY FIGHTER SPINNING THIS MATCH</small>',2600,'#fd4')},1400)}else window.DIZZY=0}catch(e){}return r};
+const menu52=menu;menu=function(){window.DIZZY=0;return menu52.apply(this,arguments)};
+const dF52=dF;dF=function(f){if(!window.DIZZY||mode!='battle'||!f||f.al<.1||f.gone||(f.hp!=null&&f.hp<=0))return dF52(f);const r0=f.rot||0,ox=f.ox||0,ph=(f.x||0)*.013,sc=f.sc||1;if(!S.rmo){f.rot=r0+Math.sin(T*2.1+ph)*.07;f.ox=ox+Math.sin(T*1.6+ph)*5}dF52(f);f.rot=r0;f.ox=ox;
+ const cx=f.x+ox,top=f.y+(f.oy||0)-160*sc-10;X.save();X.textAlign='center';X.textBaseline='middle';for(let i=0;i<4;i++){const an=T*(S.rmo?1:3.2)+i*1.571,front=Math.sin(an)>0;X.globalAlpha=f.al*(front?1:.5);X.font=(front?18:13)+'px sans-serif';X.fillStyle=i%2?'#ffe14a':'#fff';X.fillText(i%2?'★':'✦',cx+Math.cos(an)*30*sc,top+Math.sin(an)*8)}
+ X.globalAlpha=f.al*.75;X.strokeStyle='#fff';X.lineWidth=2;X.beginPath();for(let k=0;k<24;k++){const a=k*.45+T*4,rr=k*.6,x=cx+Math.cos(a)*rr,y=top-14+Math.sin(a)*rr*.45;k?X.lineTo(x,y):X.moveTo(x,y)}X.stroke();X.restore()};
+
+/* ===== m53: BEGINNER ROUTE v2 — Round 1 with a simple fighter (Rook or Orion), Round 2 with an advanced fighter + Developer Key showcase ===== */
+try{LOOK.rook={h:1.0,w:0.95,head:'round',hair:'swept',hc:'#1d3550',eyes:'bright',mouth:'grin',out:'street',o1:'#13263a',o2:'#5fd6ff',acc:['wraps','belt'],idle:'bounce',lean:.04,boots:'#222'}}catch(e){}
+try{TF.rook={k:'cloak',name:'ROOKIE SURGE',c:'#5fd6ff'}}catch(e){}
+try{const rk=F.find(d=>d.id=='rook');if(rk)rk.sp=rk.sp.filter(m=>!/^x_rook_/.test(m.k||''))}catch(e){}
+Object.assign(BEGDESC,{rook:'The Rising Rookie. Only 4 simple specials — the easiest fighter to learn.',orion:'The Dimension Walker. Portal punches and rifts — a few more moves to try.',nyx:'Shadows and tricks. Lots of moves that confuse the opponent.'});
+const BEGADV={samuel:'The Developer. Tons of moves, THE DEVELOPER power-up and secret 🔑 Developer Key powers.',vexa:'The Solar Phoenix. Fast fire combos and a phoenix transformation.',nyx:'The Shadow. Lots of tricky moves to master.'};
+const begMovesTxt=()=>{const L=P.d.sp.filter(m=>!m.xo&&!m.dev&&!m.goat&&!m.asc&&m.k!='codex');return '👇 These buttons are ALL of '+P.d.n+'\'s moves: '+L.length+' specials ('+L.map(m=>m.n).join(', ')+'), plus Charge, Block, Dodge, Transform and the ULTIMATE.'};
+BS.moves={info:1,ctl:1,txt:'',pre:function(){this.txt=begMovesTxt()}};
+BS.adv={info:1,ctl:1,txt:'',pre:function(){const n=P.d.sp.filter(m=>!m.xo).length;this.txt='🧠 ADVANCED FIGHTER — '+P.d.n+' has '+n+' special moves! Look at all the buttons at the bottom: more powers, more choices.'}};
+BS.devk={info:1,txt:'',pre:function(){this.txt=devKey?'🔑 You HAVE a Developer Key: every fighter gets +25% power and Samuel\'s 🔑 moves are unlocked. Watch!':'🔒 With a DEVELOPER KEY, every fighter gets +25% power and Samuel\'s 🔑 moves unlock. Watch what it would do…';setTimeout(begDevDemo,500)}};
+BS.samul={t:'ul',txt:'👑 Samuel\'s ULTIMATE is THE DEVELOPER — tap it and pick a power-up. Option 3 (Secret Maximum Power) needs a Developer Key!',pre:()=>{P.en=100;ui()}};
+BS.devuse={t:'sp',dev:1,txt:'🔑 You have a Developer Key! Tap one of the glowing 🔑 developer moves.',pre:()=>{P.en=100;if(P.cdm)P.cdm={};ui();hud()}};
+const begBtn53=begBtn;begBtn=function(st){if(st&&st.ctl)return $('#ctl');if(st&&st.dev){const bs=[...document.querySelectorAll('#ctl button')];return bs.find(b=>!b.disabled&&P.d.sp.some(m=>m.dev&&b.textContent.trim().startsWith(m.n)))}return begBtn53(st)};
+async function begDevDemo(){if(!BEG||!P||!E)return;const ok=$('#begok');if(ok)ok.disabled=true;busy=true;try{
+ if(P.d.id=='samuel'){const m=P.d.sp.find(x=>x.dev&&!x.goat&&x.k!='codex'&&(x.m||0)>0);if(m){ban((devKey?'🔑 ':'🔒 PREVIEW: ')+m.n.toUpperCase(),1600,'#fd4');await sleep(700);const h=E.hp,en=P.en;try{await perform(P,E,{...m,cost:0})}catch(e){}E.hp=h;P.en=en;hud()}}
+ const f=P,o={p:0};try{sfx('star')}catch(e){}const rm=addFx(()=>{X.save();X.globalAlpha=(1-o.p)*.85;X.strokeStyle='#fd4';X.lineWidth=6;X.beginPath();X.arc(f.x+f.ox,f.y-80,40+o.p*140,0,6.283);X.stroke();X.restore()});txt('+25% DEVELOPER BOOST',f.x+f.ox,f.y-200,'#fd4');sp(f.x+f.ox,f.y-80,30,'#fd4',8,1);await anim(1100,p=>o.p=p);rm()}
+ finally{busy=false;ui();const b=$('#begok');if(b)b.disabled=false}}
+beginnerSelect=function(){document.querySelectorAll('#help,#tut,#cre').forEach(x=>x.remove());it++;INTRO=0;mode='intro';fs=[];fxs=[];P=E=null;$('#hud').style.display='none';$('#ctl').innerHTML='';
+ const ids=['rook','orion'];BEG={three:['rook','vexa','orion'],queue:[],step:0,round:1};const o=$('#ov');o.style.display='flex';o.style.background='#0a0618ee';
+ o.innerHTML=`<div id="cap" style="color:#ff3b3b">BEGINNER ROUTE</div><div class="begrnd">ROUND 1 OF 2 · THE BASICS</div><small>Pick a simple fighter. All of their moves are shown at the bottom — try every one. Nothing here uses anything up or changes your progress.</small><div class="begcards">${ids.map(id=>{const d=F.find(x=>x.id==id),n=d.sp.filter(m=>!m.xo).length;return`<button class="begc" data-id="${id}" style="border-color:${d.c}"><span class="begbadge">BEGINNER</span><b style="color:${d.c}">${d.n}</b><span class="tag">${d.tag} · ${n} SPECIALS</span><p>${BEGDESC[id]}</p></button>`}).join('')}</div><button id="begx">◀ BACK</button>`;
+ o.querySelectorAll('.begc').forEach(b=>b.onclick=()=>{ac();SFX.sel();const id=b.dataset.id;BEG.r1=id;BEG.three=[id,'vexa',id=='rook'?'orion':'rook'];begRun([{id,steps:['hud','moves','atk','sp','ch','blk','dg','xf','fin']}],false)});$('#begx').onclick=()=>{BEG=null;title()}};
+function begRound2(){document.querySelectorAll('.beghl').forEach(x=>x.classList.remove('beghl'));const bb=$('#begbar');if(bb)bb.innerHTML='';P=E=null;fs=[];fxs=[];$('#hud').style.display='none';$('#ctl').innerHTML='';mode='intro';busy=false;
+ const ids=[samOut()?null:'samuel','vexa','nyx'].filter(Boolean);const o=$('#ov');o.style.display='flex';o.style.background='#0a0618ee';
+ o.innerHTML=`<div id="cap" style="color:#fd4">ROUND 2 — CHOOSE AN ADVANCED FIGHTER</div><div class="begrnd">ROUND 2 OF 2 · HIGHER POWERS</div><small>You know the basics. Now try a fighter with way more powers — and see what a Developer Key does.</small><div class="begcards">${ids.map(id=>{const d=F.find(x=>x.id==id),n=d.sp.filter(m=>!m.xo).length;return`<button class="begc adv" data-id="${id}" style="border-color:${d.c}"><span class="begbadge adv">ADVANCED</span><b style="color:${d.c}">${d.n}</b><span class="tag">${d.tag} · ${n} SPECIALS</span><p>${BEGADV[id]}</p></button>`}).join('')}</div>`;
+ o.querySelectorAll('.begc').forEach(b=>b.onclick=()=>{ac();SFX.sel();const id=b.dataset.id;BEG.round=2;BEG.r2=id;const steps=id=='samuel'?['adv','sp','samul',devKey?'devuse':'devk','fin']:['adv','sp','xf','ul','devk','fin'];begRun([{id,steps}],false)})}
+const begEnd53=begEnd;begEnd=async function(win){if(BEG&&BEG.round==1&&BEG.bi>=BEG.queue.length-1&&!BEG.guided){busy=true;over=true;ui();clearInterval(BEG.tm);document.querySelectorAll('.beghl').forEach(x=>x.classList.remove('beghl'));const a=$('#begarr');if(a)a.style.display='none';SFX.win();await anim(900,p=>{E.rot=-1.5*p;E.al=1-p*.5});ban('ROUND 1 COMPLETE!<br><small style="font-size:.45em">YOU KNOW THE BASICS — TIME FOR HIGHER POWERS</small>',2000,'#fd4');await sleep(2100);return begRound2()}return begEnd53.apply(this,arguments)};
 
 const doAct2=doAct;doAct=async function(a,t,c){if(c&&c.t=='asc'){await ascend(a);ruleAfterAct(a);hud();return}const s0=t&&t.stun;const r=await doAct2(a,t,c);if(t&&t.stun&&!s0)t.trapBy=a;return r};
 
