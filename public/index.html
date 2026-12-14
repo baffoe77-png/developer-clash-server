@@ -3470,28 +3470,28 @@ function drawBigHand(g,P,mir,skin,sleeve,wrap,glow,t,s){g.save();g.scale(mir?-s:
  // glowing rim light in the seal's colour
  g.globalCompositeOperation='lighter';g.strokeStyle=glow;g.globalAlpha=.35+.2*Math.sin(t*10);g.lineWidth=6;g.beginPath();g.moveTo(-58,0);g.quadraticCurveTo(-64,70,-44,118);g.stroke();g.restore()}
 function bigHands(d,seq){return new Promise(res=>{const rm=S.rmo||S.rs,nf=S.nf,L=LOOK[d.id]||{},skin=L.skin||d.skin||'#e8c4a0',sleeve=shd(L.o1||d.r||'#223',-.1),wrap=d.id=='kazeo'?'#e8eef0':null,glove=d.id=='kuroha';
- const cv=document.createElement('canvas');cv.id='bighands';cv.width=innerWidth;cv.height=innerHeight;document.body.appendChild(cv);const g=cv.getContext('2d');const per=rm?260:430,tot=per*seq.length+(rm?300:650);let t0=performance.now(),run=true,last=-1;const parts0=[];
+ const cv=document.createElement('canvas');cv.id='bighands';cv.width=innerWidth;cv.height=innerHeight;document.body.appendChild(cv);const g=cv.getContext('2d');const per=rm?150:(seq.length>8?88:430),tot=per*seq.length+(rm?350:750);let t0=performance.now(),run=true,last=-1;const parts0=[];
  const loop=n=>{if(!run)return;const el=n-t0,t=el/1000,w=cv.width,h=cv.height,i=Math.min(seq.length-1,Math.floor(el/per)),q=(el%per)/per,fin=el>per*seq.length;g.clearRect(0,0,w,h);
   const S_=SEALS[seq[i]],col=fin?d.c:S_.c;g.fillStyle=`rgba(4,3,10,${Math.min(.82,t*4)})`;g.fillRect(0,0,w,h);
   const gr=g.createRadialGradient(w/2,h*.55,10,w/2,h*.55,Math.max(w,h)*.6);gr.addColorStop(0,ca(col,.45));gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);
   // spinning seal ring behind the hands
   g.save();g.translate(w/2,h*.5);g.rotate(t*(fin?6:1.5));g.strokeStyle=col;g.globalAlpha=.6;g.lineWidth=4;const R=Math.min(w,h)*.36;g.beginPath();g.arc(0,0,R,0,6.283);g.stroke();for(let k=0;k<12;k++){g.save();g.rotate(k*.5236);g.fillStyle=col;g.fillRect(R-6,-3,22,6);g.restore()}g.restore();g.globalAlpha=1;
-  if(i!==last&&!fin){last=i;sfx('sel');for(let k=0;k<(rm?8:26);k++)parts0.push({x:w/2,y:h*.45,vx:(Math.random()-.5)*14,vy:(Math.random()-.8)*12,l:1,c:S_.c})}
+  if(i!==last&&!fin){last=i;try{tone(900+seq[i]*120,.04,'square',.06)}catch(e){}for(let k=0;k<(rm?3:8);k++)parts0.push({x:w/2,y:h*.45,vx:(Math.random()-.5)*14,vy:(Math.random()-.8)*12,l:1,c:S_.c})}
   // the hands: snap into the pose, slight shake on impact
-  const snap=Math.min(1,q*4),e=1-Math.pow(1-snap,3),P=HPOSE[seq[i]],s=Math.min(w,h)/560*(fin?1+(el-per*seq.length)/700*.25:1),sh=(q<.15&&!rm)?(Math.random()-.5)*10:0,cx=w/2+sh,cy=h*.56;
-  const sk=glove?'#2b2a38':skin;g.save();g.translate(cx+P.dx*s*e-(1-e)*w*.3,cy+P.dy*s);drawBigHand(g,P,false,sk,sleeve,wrap,col,t,s*1.05);g.restore();
+  const snap=Math.min(1,q*(seq.length>8?7:4)),e=1-Math.pow(1-snap,3),P=HPOSE[seq[i]],s=Math.min(w,h)/560*(fin?1+(el-per*seq.length)/700*.25:1),sh=(q<.15&&!rm)?(Math.random()-.5)*10:0,cx=w/2+sh,cy=h*.56;
+  const sk=glove?'#2b2a38':skin;if(i>0&&!fin&&q<.6&&!rm){const PP=HPOSE[seq[i-1]];g.save();g.globalAlpha=.25*(1-q/.6);g.translate(cx+PP.dx*s,cy+PP.dy*s);drawBigHand(g,PP,false,sk,sleeve,wrap,col,t,s*1.05);g.restore();g.save();g.globalAlpha=.25*(1-q/.6);g.translate(cx-PP.dx*s,cy+PP.dy*s);drawBigHand(g,PP,true,sk,sleeve,wrap,col,t,s*1.05);g.restore()}g.save();g.translate(cx+P.dx*s*e-(1-e)*w*.3,cy+P.dy*s);drawBigHand(g,P,false,sk,sleeve,wrap,col,t,s*1.05);g.restore();
   g.save();g.translate(cx-P.dx*s*e+(1-e)*w*.3,cy+P.dy*s);drawBigHand(g,P,true,sk,sleeve,wrap,col,t,s*1.05);g.restore();
   // energy crackle between the hands
   g.save();g.globalCompositeOperation='lighter';g.strokeStyle=col;g.lineWidth=3;for(let k=0;k<(rm?1:4);k++){let x=cx-40*s,y=cy-160*s;g.beginPath();g.moveTo(x,y);for(let j=0;j<6;j++){x+=14*s;y+=(Math.random()-.5)*40*s;g.lineTo(x,y)}g.stroke()}g.restore();
   parts0.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.3;p.l-=.025;g.globalAlpha=Math.max(0,p.l);g.fillStyle=p.c;g.fillRect(p.x,p.y,5,5)});g.globalAlpha=1;
   // seal name + progress
   g.textAlign='center';g.font=`900 ${Math.round(Math.min(w,h)*.08)}px Rajdhani,Impact,sans-serif`;g.lineWidth=6;g.strokeStyle='#000';const label=fin?'CAST!':S_.k;g.strokeText(label,w/2,h*.16);g.fillStyle=col;g.fillText(label,w/2,h*.16);
-  g.font=`700 ${Math.round(Math.min(w,h)*.03)}px Rajdhani,sans-serif`;g.fillStyle='#fff';g.fillText(seq.map((v,k)=>k<=i||fin?SEALS[v].k:'·').join('  —  '),w/2,h*.16+Math.min(w,h)*.05);
+  g.font=`700 ${Math.round(Math.min(w,h)*.03)}px Rajdhani,sans-serif`;g.fillStyle='#fff';g.fillText(seq.length>8?(fin?'ALL '+seq.length+' SEALS COMPLETE':'SEAL '+(i+1)+' / '+seq.length):seq.map((v,k)=>k<=i||fin?SEALS[v].k:'·').join('  —  '),w/2,h*.16+Math.min(w,h)*.05);
   if(fin&&!nf){const f=(el-per*seq.length)/(tot-per*seq.length);g.fillStyle=`rgba(255,255,255,${Math.max(0,.8-f*1.6)})`;g.fillRect(0,0,w,h)}
   if(el>=tot){run=false;cv.remove();res();return}requestAnimationFrame(loop)};
  sfx('charge');requestAnimationFrame(loop)})}
 /* run the giant hands after a successful sign sequence (players, the AI and online opponents alike) */
-const handSigns42=handSigns;handSigns=async function(d,m,auto){const ok=await handSigns42(d,m,auto);if(ok){try{await bigHands(d,signSeq(d,m))}catch(e){console.error(e)}}return ok};
+const handSigns42=handSigns;handSigns=async function(d,m,auto){const ok=await handSigns42(d,m,auto);if(ok){try{const base=signSeq(d,m),reps=base.length<=3?6:base.length<=4?5:4,full=[];for(let r=0;r<reps;r++)full.push(...base);await bigHands(d,full)}catch(e){console.error(e)}}return ok};
 
 /* ===== m43: the first 2 times you play, the introduction is mandatory (with a playful "are you sure?") ===== */
 let PLAYCOUNTED=false;
