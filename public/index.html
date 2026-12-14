@@ -495,7 +495,13 @@ body.rmo .card.sbknock{transform:translate(calc(var(--kx)*.3),calc(var(--ky)*.3)
 .hsbar{height:10px;background:#300;border-radius:5px;overflow:hidden}.hsbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#f55,#fd4,#5ff0d8)}.hshelp{display:block;margin:6px 0;color:#bcd}.hsx{font-size:12px!important;opacity:.7}
 @media(max-width:560px){.hspad{grid-template-columns:repeat(3,1fr)}}
 #bighands{position:fixed;inset:0;z-index:947;pointer-events:none}
+#is.skred{background:#b0182a!important;border-color:#f66!important;color:#fff!important;animation:pulse .4s infinite alternate}#is.skno{background:#1a8a3a!important;border-color:#6f6!important;color:#fff!important;font-weight:900!important}
+.skbox{display:inline-flex;gap:8px;margin-left:8px}.skyes{background:#b0182a!important;color:#fff!important}
+#greenin{position:fixed;inset:0;z-index:999;background:radial-gradient(circle,#1fd65a,#0a6a28);display:flex;align-items:center;justify-content:center;animation:rwg .5s}
+#ggo{width:94vw;height:90vh;border-radius:30px!important;background:#16b84a!important;border:6px solid #b6ffcc!important;color:#fff!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;box-shadow:0 0 80px #4f8;animation:pulse .8s infinite alternate}
+#ggo b{font:900 clamp(34px,8vw,96px) Rajdhani,Impact,sans-serif;letter-spacing:.04em;text-shadow:0 4px 0 #0a5a20}#ggo small{font:800 clamp(18px,3vw,32px) Rajdhani,sans-serif}#ggo i{font:700 clamp(14px,2vw,22px) Rajdhani,sans-serif;font-style:normal;opacity:.9}
 </style>
+
 
 
 
@@ -3486,6 +3492,16 @@ function bigHands(d,seq){return new Promise(res=>{const rm=S.rmo||S.rs,nf=S.nf,L
  sfx('charge');requestAnimationFrame(loop)})}
 /* run the giant hands after a successful sign sequence (players, the AI and online opponents alike) */
 const handSigns42=handSigns;handSigns=async function(d,m,auto){const ok=await handSigns42(d,m,auto);if(ok){try{await bigHands(d,signSeq(d,m))}catch(e){console.error(e)}}return ok};
+
+/* ===== m43: the first 2 times you play, the introduction is mandatory (with a playful "are you sure?") ===== */
+let PLAYCOUNTED=false;
+const introChoice43=introChoice;introChoice=function(){if(!PLAYCOUNTED){PLAYCOUNTED=true;S.plays=(S.plays||0)+1;save()}const r=introChoice43.apply(this,arguments);try{if(S.plays<=2&&!FAST)forceIntro()}catch(e){console.error(e)}return r};
+function forceIntro(){const sk=$('#is'),wa=$('#iw');if(!sk||!wa)return;const left=3-S.plays;const note=document.createElement('small');note.className='icrec';note.textContent=`The introduction is required for your first 2 games (${left==1?'this is the last one':'game '+S.plays+' of 2'}).`;wa.parentNode.after(note);
+ sk.onclick=e=>{e.preventDefault();e.stopImmediatePropagation();SFX.warn&&SFX.warn();sk.classList.add('skred');sk.textContent='ARE YOU SURE?';const box=document.createElement('div');box.className='skbox';box.innerHTML='<button id="sky" class="skyes">YES</button><button id="skn">NO</button>';sk.after(box);sk.onclick=null;
+  $('#skn').onclick=()=>{box.remove();sk.classList.remove('skred');sk.textContent='SKIP THE INTRODUCTION';forceIntro()};
+  $('#sky').onclick=()=>{box.remove();sk.textContent='NO, I THINK YOU SHOULD.';sk.classList.add('skno');sfx('boom');setTimeout(()=>greenTakeover(wa),900)}}}
+function greenTakeover(wa){const o=document.createElement('div');o.id='greenin';let n=15;o.innerHTML=`<button id="ggo"><b>▶ WATCH THE INTRODUCTION</b><small>No, I think you should.</small><i id="gcount">Starting automatically in 15</i></button>`;document.body.appendChild(o);sfx('xform');
+ const go=()=>{clearInterval(iv);o.remove();(wa&&wa.isConnected?wa:null)?wa.click():intro()};$('#ggo').onclick=go;const iv=setInterval(()=>{n--;const c=$('#gcount');if(c)c.textContent='Starting automatically in '+n;if(n<=0)go()},1000)}
 
 const doAct2=doAct;doAct=async function(a,t,c){if(c&&c.t=='asc'){await ascend(a);ruleAfterAct(a);hud();return}const s0=t&&t.stun;const r=await doAct2(a,t,c);if(t&&t.stun&&!s0)t.trapBy=a;return r};
 
