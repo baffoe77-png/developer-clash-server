@@ -501,6 +501,88 @@ body.rmo .card.sbknock{transform:translate(calc(var(--kx)*.3),calc(var(--ky)*.3)
 #ggo{width:94vw;height:90vh;border-radius:30px!important;background:#16b84a!important;border:6px solid #b6ffcc!important;color:#fff!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;box-shadow:0 0 80px #4f8;animation:pulse .8s infinite alternate}
 #ggo b{font:900 clamp(34px,8vw,96px) Rajdhani,Impact,sans-serif;letter-spacing:.04em;text-shadow:0 4px 0 #0a5a20}#ggo small{font:800 clamp(18px,3vw,32px) Rajdhani,sans-serif}#ggo i{font:700 clamp(14px,2vw,22px) Rajdhani,sans-serif;font-style:normal;opacity:.9}
 #offbar{position:fixed;bottom:8px;left:8px;z-index:9000;background:#2a1a00;color:#ffd36a;border:1px solid #ffb020;border-radius:999px;padding:4px 12px;font:600 13px Rajdhani,system-ui,sans-serif;letter-spacing:.5px;display:none;pointer-events:none;max-width:96vw;text-align:center}#m3.offdim{opacity:.45}#m4{background:linear-gradient(90deg,#1b6b3a,#22a35a)!important;color:#fff!important}
+/* m46 clean start screen */
+body.pregame #top>:not(b){display:none!important}body.pregame #phside,body.pregame #app>:not(#top):not(#stage),body.pregame #offbar,body.pregame #phrot{display:none!important}
+#phside{display:contents}#phm{display:none}
+/* phones */
+body.phone #app{max-width:none}
+body.phone #top{padding:4px 8px;gap:6px;position:relative;z-index:30}body.phone #top b{font-size:16px}
+body.phone #phm{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:36px;font-size:20px;padding:2px 10px;order:99}
+body.phone:not(.phopen) #top>:not(b):not(#phm):not(#devbb):not(#boostb){display:none}
+body.phone.phopen #top{position:fixed;left:0;right:0;top:0;z-index:9600;background:#0e0a1c;box-shadow:0 10px 30px #000c;max-height:100dvh;overflow:auto;padding:10px}
+body.phone #top button{min-height:40px}
+body.phone #ctl button,body.phone #modebar button{min-height:40px;touch-action:manipulation}
+/* phone, held sideways: fight on the left, controls on the right */
+body.phland{overflow:hidden}
+body.phland #app{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:100dvh;width:100vw;overflow:hidden}
+body.phland #top{grid-column:2;grid-row:1}body.phland #sel2{grid-column:2;grid-row:1}
+body.phland #stage{grid-column:1;grid-row:1/3;width:min(70vw,calc(100dvh*16/9));height:auto;align-self:center}
+body.phland #phside{grid-column:2;grid-row:2;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;min-width:0;-webkit-overflow-scrolling:touch}
+body.phland #ctl{padding:4px;gap:4px}body.phland #ctl button{font-size:12px;padding:6px 8px;min-height:36px;line-height:1.1}
+body.phland #turn{font-size:13px;padding:2px}body.phland #log{font-size:11px;padding:2px 6px}
+body.phland #phside{overflow-x:hidden}body.phland #modebar{padding:4px;gap:4px;flex-wrap:wrap;max-width:100%}body.phland #modebar button{font-size:11px;padding:6px 8px;min-height:34px;flex:1 1 40%;min-width:0;width:auto}body.phport #modebar{flex-wrap:wrap}body.phport #modebar button{flex:1 1 28%;min-width:0;width:auto}
+body.phland #sgbar,body.phland #sadrow{font-size:11px}
+body.phland.pregame #app{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}body.phland.pregame #top{grid-column:1}body.phland.pregame #stage{grid-row:2;justify-self:center;width:min(100vw,calc((100dvh - 40px)*16/9))}
+/* phone, held upright */
+body.phport #ctl{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:6px}body.phport #ctl button{font-size:13px;padding:8px 6px;margin:0}
+body.phport #turn{font-size:15px}body.phport #modebar button{font-size:12px;padding:8px 10px}
+#phrot{position:fixed;left:8px;right:8px;bottom:10px;z-index:9400;background:#1b1240;border:1px solid #7a5cff;color:#fff;border-radius:12px;padding:8px 40px 8px 12px;font:600 14px Rajdhani,system-ui,sans-serif;box-shadow:0 6px 20px #000a}#phrot .phr{display:inline-block;animation:phr 1.6s ease-in-out infinite}#phrot button{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:30px;padding:2px 9px}
+@keyframes phr{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
+body.phone #info>div,body.phone #cfm>div{max-width:94vw;max-height:88dvh;overflow:auto}
+/* new update splash */
+#updn{position:fixed;inset:0;z-index:9700;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#3a1a7acc,#05030ef2);animation:updin .35s ease-out;padding:12px}
+#updn.out{opacity:0;transition:opacity .25s}
+#updn .updc{max-width:520px;width:100%;text-align:center;background:#120b28;border:2px solid #ffd36a;border-radius:18px;padding:18px 16px;box-shadow:0 0 40px #ffb02066;max-height:92dvh;overflow:auto}
+#updn .updt{font:clamp(24px,6vw,40px) Bungee,Impact,sans-serif;color:#ffd36a;text-shadow:0 0 18px #ff8a00;animation:updp 1.4s ease-in-out infinite}
+#updn .upds{margin:6px 0 10px;color:#ddd}
+#updn ul{list-style:none;padding:0;margin:0 0 14px;text-align:left;display:grid;gap:6px}#updn li{display:flex;gap:10px;align-items:center;background:#1e1440;border-radius:10px;padding:8px 10px}#updn li span{font-size:22px}
+#updgo{font:18px Bungee,Impact,sans-serif;padding:10px 28px;background:linear-gradient(90deg,#1b6b3a,#22a35a);color:#fff;border:0;border-radius:12px;min-height:46px}
+@keyframes updin{from{opacity:0;transform:scale(1.06)}}@keyframes updp{50%{transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){#updn,#updn .updt,#phrot .phr{animation:none}}
+
+/* m46 phones: compact title / menu overlays so PLAY always fits */
+body.phone .ov{gap:5px!important;padding:6px!important}
+body.phone #ttl{font-size:clamp(18px,5.5vh,30px)!important;margin:0!important;letter-spacing:.05em!important}
+body.phone .ov .sub{font-size:12px!important;margin:0!important}body.phone .ov .sub+small,body.phone .ov .tpn,body.phone .ov .tpn+.tlinks+small{display:none!important}
+body.phone .ov small{font-size:10px}body.phone #cap{font-size:18px!important}
+body.phone .begb{padding:6px 12px!important;margin:0!important;max-width:94%!important}body.phone .begb b{font-size:11px!important;padding:2px 8px!important}body.phone .begb span{font-size:16px!important}body.phone .begb em{font-size:11px!important}
+body.phone .playb,body.phone #st{font-size:18px!important;padding:6px 26px!important;margin:0!important}
+body.phone .tlinks button,body.phone #tquick{padding:3px 10px!important;font-size:12px!important}
+body.phone .tutb{font-size:16px!important;padding:6px 16px!important}body.phone .tutb em{font-size:9px}
+body.phone .ov .big{padding:8px 14px!important;font-size:16px!important}body.phone .ov .big small{font-size:11px!important}
+/* m47 tidy start menu */
+#tmore{margin:6px auto 0;max-width:960px;width:100%;box-sizing:border-box;padding:0 8px}
+#tmoreb{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:12px;background:linear-gradient(90deg,#1c1240,#251650);border:1px solid #6b4fd8;color:#fff;font:700 14px Rajdhani,system-ui,sans-serif;letter-spacing:.05em;min-height:44px;cursor:pointer}
+#tmoreb i{font-style:normal;transition:transform .2s}#tmore.open #tmoreb i{transform:rotate(180deg)}
+#tmorein{display:none;padding-top:6px}#tmore.open #tmorein{display:block}
+#tmorein>#sadrow,#tmorein>#sgbar{margin:0 0 6px}
+/* title screen */
+.ov .tlinks{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+#ttut{background:transparent;border:1px solid #9fd8ff;color:#bfe6ff;border-radius:999px;padding:7px 18px;font:700 15px Rajdhani,system-ui,sans-serif}
+#ttut:hover{background:#9fd8ff22}
+#tshort{display:block;width:100%;margin:6px 0;padding:7px 10px;border-radius:10px;background:#2a1d05;border:1px solid #fd4;color:#ffe9a6;font:600 13px Rajdhani,system-ui,sans-serif;text-align:center}#tshort b{color:#fd4}
+
+body.phport .ov .sub,body.phport .begb em{display:none!important}body.phport .begb{padding:5px 10px!important}
+/* m48 quick match */
+#m5{background:linear-gradient(90deg,#8a5a00,#d99a1a)!important;color:#fff!important;border-color:#ffd36a!important}#m5.offdim{opacity:.45}
+.qmsub{color:#ddd;font:600 15px Rajdhani,system-ui,sans-serif;text-align:center;max-width:90%}
+.qmcol{min-width:min(460px,92vw)}.qmrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.qmb{flex:1 1 200px;min-height:70px}
+#qmco{border-color:#5ff0d8!important}#qmvs{border-color:#ff6a6a!important}
+.qmspin{width:64px;height:64px;border-radius:50%;border:6px solid #ffd36a33;border-top-color:#ffd36a;animation:qmspin 1s linear infinite}
+@keyframes qmspin{to{transform:rotate(360deg)}}
+#qmx{margin-top:6px}
+.qmhead{color:#ffd36a!important}.qmemo{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;padding:4px}.qmemo button{padding:5px 10px;border-radius:999px;font-size:13px;min-height:34px}
+.qmgo{background:linear-gradient(90deg,#1b6b3a,#22a35a)!important;color:#fff!important}.qmv{color:#7dffb0;font-weight:700;padding:0 6px}
+@media (prefers-reduced-motion:reduce){.qmspin{animation-duration:3s}}
+body.phland .qmemo button{font-size:11px;padding:4px 7px;min-height:30px}
+
+body.quickm #cldock,body.quickm #clhelp,body.quickm #clspec,body.quickm #clres,body.quickm #clstat{display:none!important}
+body.phland #clhost{margin:4px;padding:6px;font-size:12px}body.phland #clhost .clhb button{font-size:11px;padding:5px 8px;min-height:32px}
+/* top buttons arrive in gold once the game starts, then return to normal */
+body.tbreveal #top>:not(b){animation:tbgold 1.5s cubic-bezier(.2,.9,.3,1.2) both}
+body.tbreveal #top>:nth-child(2){animation-delay:0.00s}body.tbreveal #top>:nth-child(3){animation-delay:0.08s}body.tbreveal #top>:nth-child(4){animation-delay:0.16s}body.tbreveal #top>:nth-child(5){animation-delay:0.24s}body.tbreveal #top>:nth-child(6){animation-delay:0.32s}body.tbreveal #top>:nth-child(7){animation-delay:0.40s}body.tbreveal #top>:nth-child(8){animation-delay:0.48s}body.tbreveal #top>:nth-child(9){animation-delay:0.56s}body.tbreveal #top>:nth-child(10){animation-delay:0.64s}body.tbreveal #top>:nth-child(11){animation-delay:0.72s}body.tbreveal #top>:nth-child(12){animation-delay:0.80s}body.tbreveal #top>:nth-child(13){animation-delay:0.88s}body.tbreveal #top>:nth-child(14){animation-delay:0.96s}body.tbreveal #top>:nth-child(15){animation-delay:1.04s}
+@keyframes tbgold{0%{opacity:0;transform:translateY(-14px) scale(.6);background:#ffd36a;color:#2a1800;border-color:#fff3c4;box-shadow:0 0 0 #ffb020}35%{opacity:1;transform:translateY(0) scale(1.1);background:#ffd36a;color:#2a1800;border-color:#fff3c4;box-shadow:0 0 22px #ffb020}70%{transform:scale(1);background:#ffd36a;color:#2a1800;box-shadow:0 0 14px #ffb020}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){body.tbreveal #top>:not(b){animation:tbgoldrm 1.2s both}@keyframes tbgoldrm{0%,60%{background:#ffd36a;color:#2a1800}100%{}}}
 </style>
 
 
@@ -974,7 +1056,7 @@ const TSTEPS=[
 {t:'YOUR LEGEND',b:'',auto:1,run:async al=>{await tutEnding(al)}}];
 function tutPanel(){let p=$('#tut');if(p)p.remove();p=document.createElement('div');p.id='tut';p.innerHTML='<div class="tcap"></div><div class="tbody"></div><div class="tbtn"><button id="tback">◀ BACK</button><button id="tpause">❚❚ PAUSE</button><button id="tnext">NEXT ▶</button><button id="tskip">SKIP</button></div><div class="tprog"></div>';document.body.appendChild(p);
 $('#tback').onclick=()=>{SFX.sel();tutGo(Math.max(0,TUT.i-1))};$('#tnext').onclick=()=>{SFX.sel();tutGo(TUT.i+1)};$('#tpause').onclick=()=>{TPAUSE=!TPAUSE;$('#tpause').textContent=TPAUSE?'▶ RESUME':'❚❚ PAUSE'};$('#tskip').onclick=()=>{SFX.sel();tutEnd()};return p}
-async function tutorial(q){ac();it++;INTRO=0;HALL=0;TUT={i:0,g:0,S:q?QSTEPS:TSTEPS,q:!!q};TPAUSE=0;$('#ov').style.display='none';document.querySelectorAll('#cre').forEach(x=>x.remove());mode='tut';fs=[];P=E=null;$('#hud').style.display='none';$('#ctl').innerHTML='';
+async function tutorial(q){ac();it++;INTRO=0;HALL=0;TUT={i:0,g:((typeof TUT!='undefined'&&TUT&&TUT.g)||0)+1000,S:q?QSTEPS:TSTEPS,q:!!q};TPAUSE=0;$('#ov').style.display='none';document.querySelectorAll('#cre').forEach(x=>x.remove());mode='tut';fs=[];P=E=null;$('#hud').style.display='none';$('#ctl').innerHTML='';
 const g=++TUT.g,o={a:0,b:0,f:0,t:0};const rm=addFx(()=>{X.fillStyle='#000';X.fillRect(-200,-200,W+400,H+400);if(o.b<1){const x1=-80+(W/2+80)*o.a,x2=W+80-(W/2+80)*o.a;orbD(x1,H/2,40+20*Math.sin(T*8),'#4cf');orbD(x2,H/2,40+20*Math.sin(T*8+2),'#fd4')}if(o.b>0){X.strokeStyle='#fff';X.lineWidth=20*(1-o.b);X.beginPath();X.arc(W/2,H/2,o.b*700,0,6.283);X.stroke()}if(o.t>0){X.save();X.textAlign='center';X.globalAlpha=o.t;X.font=`bold ${Math.round(60+20*(1-o.t))}px Bungee,Impact,sans-serif`;X.fillStyle='#fd4';X.shadowColor='#f80';X.shadowBlur=30;X.fillText('DEVELOPER CLASH',W/2,H/2-10);X.font='bold 30px Bungee,Impact,sans-serif';X.fillStyle='#4cf';X.shadowColor='#4cf';X.fillText('A MASTERPIECE',W/2,H/2+45);X.restore()}if(o.f>0){X.fillStyle=`rgba(255,255,255,${o.f})`;X.fillRect(-200,-200,W+400,H+400)}});
 SFX.ult();await anim(2200,p=>{o.a=p*p;shake(p*6)});SFX.boom();SFX.fhexp();o.f=1;o.b=.01;for(let i=0;i<6;i++)sp(W/2,H/2,40,i%2?'#4cf':'#fd4',14,1.4);shake(40);await anim(500,p=>o.f=1-p);for(let i=0;i<60;i++)parts.push({x:R()*W,y:R()*H,vx:(W/2-R()*W)*.01,vy:(H/2-R()*H)*.01,l:1.2,m:1.2,c:i%2?'#fd4':'#4cf',s:3,g:0});SFX.victory();await anim(1600,p=>{o.b=Math.min(1,o.b+.02);o.t=p});await sleep(1500);rm();if(!TUT||TUT.g!=g)return;tutPanel();tutGo(0)}
 function tutGo(i){if(!TUT)return;if(i>=TUT.S.length)return tutEnd();TUT.i=i;const g=++TUT.g,al=()=>TUT&&TUT.g==g,st=TUT.S[i];TPAUSE=0;$('#tpause').textContent='❚❚ PAUSE';
@@ -1657,7 +1739,7 @@ const sm=mk(F.find(x=>x.id=='samuel'),0),dm=mk(F.find(x=>x.id=='nyx'),1);fs=[sm,
 const vx=mk(F.find(x=>x.id=='vix'),0),dm2=mk(F.find(x=>x.id=='orion'),1);fs=[vx,dm2];o.innerHTML='<button id="sk">Skip intro</button>';$('#sk').onclick=title;await Promise.race([fiveHeads(vx,dm2),sleep(8600)]);if(!ok())return;
 const q1=mk(F.find(x=>x.id=='zeron'),0),q2=mk(F.find(x=>x.id=='lumira'),1);fs=[q1,q2];fxs=[];cam.tz=1;await say('TWO PLAYER MODE<br><small style="font-size:.5em;letter-spacing:.2em">PLAYER 1 vs PLAYER 2 — SAME DEVICE</small>',700,'position:absolute;top:8px;left:0;right:0;text-align:center;font-size:30px');punchFx(q1,q2,{col:'#aab',sty:'metal'},60);await sleep(1800);if(!ok())return;punchFx(q2,q1,{col:'#fe8',sty:'light'},60);await sleep(1800);if(!ok())return;
 fs=[];fxs=[];o.innerHTML='<button id="sk">Skip intro</button>';$('#sk').onclick=title;await hallWalk(ok);if(!ok())return;await classPreview(ok);if(!ok())return;await codeTitle(ok);if(ok())title()}
-function title(){if(!S.onb&&!FAST&&!location.hash.includes('noonb'))return devShowcase();it++;INTRO=0;HALL=0;SPOT=-1;cam.y=0;if(CL&&!CL.on)CL=null;CLASSBG=0;mode='intro';fs=[];fxs=[];parts=[];texts=[];cam.tz=1;cam.x=0;const o=$('#ov');o.style.display='flex';o.style.background='#0007';o.innerHTML='<h1 id="ttl">DEVELOPER CLASH</h1><div class="sub">A MASTERPIECE</div><small>'+F.length+' FIGHTERS. TWO PLAYERS. ONE BATTLEFIELD.</small><button id="tbeg" class="begb"><b>NEW TO DEVELOPER CLASH? START HERE!</b><span>🎓 BEGINNER ROUTE</span><em>Learn by playing a real practice battle — it takes about 2 minutes</em></button><button id="st" class="playb">PLAY</button><small class="tpn">HAVE YOU ALREADY PLAYED THIS GAME? CLICK PLAY TO CONTINUE.</small><div class="tlinks"><button id="ttut">📖 Full tutorial</button><button id="tquick">⚡ Quick tutorial</button></div><small>A GAME MADE BY SAMUEL</small>';$('#tbeg').onclick=()=>{ac();SFX.sel();beginnerSelect()};$('#ttut').onclick=()=>{ac();SFX.sel();tutorial()};$('#tquick').onclick=()=>{ac();SFX.sel();tutorial(1)};$('#st').onclick=()=>{ac();SFX.sel();menu()}}
+function title(){if(!S.onb&&!FAST&&!location.hash.includes('noonb'))return devShowcase();it++;INTRO=0;HALL=0;SPOT=-1;cam.y=0;if(CL&&!CL.on)CL=null;CLASSBG=0;mode='intro';fs=[];fxs=[];parts=[];texts=[];cam.tz=1;cam.x=0;const o=$('#ov');o.style.display='flex';o.style.background='#0007';o.innerHTML='<h1 id="ttl">DEVELOPER CLASH</h1><div class="sub">A MASTERPIECE</div><small>'+F.length+' FIGHTERS. TWO PLAYERS. ONE BATTLEFIELD.</small><button id="tbeg" class="begb"><b>NEW TO DEVELOPER CLASH? START HERE!</b><span>🎓 BEGINNER ROUTE</span><em>Learn by playing a real practice battle — it takes about 2 minutes</em></button><button id="st" class="playb">▶ PLAY</button><div class="tlinks"><button id="ttut">❓ Don\'t understand? Read this</button></div><small>A GAME MADE BY SAMUEL</small>';$('#tbeg').onclick=()=>{ac();SFX.sel();beginnerSelect()};$('#ttut').onclick=()=>{ac();SFX.sel();tutorial()};$('#st').onclick=()=>{ac();SFX.sel();menu()}}
 /* dev key + controls */
 $('#bdev').onclick=()=>{ac();$('#modal').style.display='flex';$('#km').textContent='';$('#ki').value='';$('#ki').focus()};
 $('#kx').onclick=()=>$('#modal').style.display='none';
@@ -3542,9 +3624,125 @@ if(OFFSRV){
 function offUI(){if(!OFFSRV)return;let b=$('#offbar');if(!b){b=document.createElement('div');b.id='offbar';b.setAttribute('role','status');b.textContent='📴 OFFLINE — One Player works';b.title='Class Mode and voting come back when you reconnect.';document.body.appendChild(b)}b.style.display=(isOff()&&mode!=='battle'&&mode!=='class')?'block':'none';
  const mb=$('#modebar');if(mb){let i=$('#m4');const can=!offStand()&&(OFFDP||offIOS());if(can&&!i){i=document.createElement('button');i.id='m4';i.textContent='📲 INSTALL APP';i.title='Install Developer Clash so it plays offline';i.onclick=offInstall;mb.appendChild(i)}if(i)i.style.display=can?'':'none';const m3=$('#m3');if(m3)m3.classList.toggle('offdim',isOff())}}
 async function offInstall(){if(OFFDP){const e=OFFDP;OFFDP=null;try{await e.prompt();const r=await e.userChoice;if(r&&r.outcome!=='accepted')OFFDP=e}catch(x){}offUI();return}
- if(offIOS())info('📲 Install on iPhone / iPad','<p>1. Tap the <b>Share</b> button (square with an arrow) at the bottom of Safari.</p><p>2. Scroll and tap <b>Add to Home Screen</b>.</p><p>3. Tap <b>Add</b>. Open Developer Clash from your home screen — One Player works even with no internet.</p>');
+ if(offIOS())info('📲 Install on iPhone / iPad','<p>1. Tap your browser\'s <b>Share</b> button (square with an arrow) or its menu.</p><p>2. Scroll and tap <b>Add to Home Screen</b>.</p><p>3. Tap <b>Add</b>. Open Developer Clash from your home screen — One Player works even with no internet.</p>');
  else info('📲 Install','<p>Open your browser menu (⋮) and choose <b>Install app</b> or <b>Add to Home screen</b>.</p>')}
 if(OFFSRV){setInterval(offUI,1500);setTimeout(offUI,300)}
+
+/* ===== m46: PHONE LAYOUT · CLEAN START SCREEN · "NEW UPDATE" SPLASH · browser-neutral install steps ===== */
+const PHONE=()=>{try{return matchMedia('(pointer:coarse)').matches&&Math.min(innerWidth,innerHeight)<=600}catch(e){return false}};
+function phSetup(){const app=$('#app'),stage=$('#stage');if(!app||!stage)return;
+ if(!$('#phm')){const b=document.createElement('button');b.id='phm';b.setAttribute('aria-label','Menu');b.textContent='☰';b.onclick=e=>{e.stopPropagation();const open=!document.body.classList.contains('phopen');document.body.classList.toggle('phopen',open);b.textContent=open?'✕':'☰';try{ac()}catch(x){}};const top=$('#top');top.insertBefore(b,top.children[1]||null);
+  /* tapping a menu button closes the menu (sliders stay open) */
+  top.addEventListener('click',e=>{if(document.body.classList.contains('phopen')&&e.target.closest('button')&&e.target.id!=='phm'){document.body.classList.remove('phopen');b.textContent='☰'}})}
+ if(!$('#phside')){const side=document.createElement('div');side.id='phside';stage.after(side);[...app.children].forEach(c=>{if(c!==stage&&c!==side&&c.id!=='top'&&c.id!=='sel2')side.appendChild(c)})}
+ phLayout()}
+let PHL='';function phLayout(){const ph=PHONE(),land=innerWidth>innerHeight,k=ph?(land?'land':'port'):'';const B=document.body.classList;B.toggle('phone',ph);B.toggle('phland',ph&&land);B.toggle('phport',ph&&!land);if(!ph)B.remove('phopen');if(k!==PHL){PHL=k;setTimeout(()=>{try{fitCanvas()}catch(e){}dispatchEvent(new Event('resize'))},60)}
+ /* portrait tip: once per visit, only in the game itself */
+ const tip=$('#phrot');if(ph&&!land&&!window.PHTIPX&&!document.body.classList.contains('pregame')){if(!tip){const t=document.createElement('div');t.id='phrot';t.innerHTML='<span class="phr">📱</span> Turn your phone sideways for the best view <button aria-label="Dismiss">✕</button>';t.querySelector('button').onclick=()=>{window.PHTIPX=1;t.remove()};document.body.appendChild(t)}}else if(tip&&(land||!ph))tip.remove()}
+addEventListener('resize',()=>{clearTimeout(window.PHT);window.PHT=setTimeout(phLayout,120)});
+/* panels added later (Class Mode / Quick Match bars) also go into the side column on phones */
+setInterval(()=>{const app=$('#app'),side=$('#phside');if(!app||!side||!document.body.classList.contains('phone'))return;[...app.children].forEach(c=>{if(c===side||['top','sel2','stage'].includes(c.id))return;if(c.id==='clhost'){const lg=$('#log');lg&&lg.parentNode===side?side.insertBefore(c,lg):side.appendChild(c)}else side.appendChild(c)})},400);addEventListener('orientationchange',()=>setTimeout(phLayout,250));
+phSetup();
+
+/* clean start screen: only the title and Tap to begin */
+let PREON=null;function preCheck(){const g=document.querySelector('#ov #go'),ov=$('#ov'),on=!!(ov&&getComputedStyle(ov).display!=='none'&&(g||(typeof GAMEIN!=='undefined'&&!GAMEIN&&document.querySelector('#ov #b1p'))));if(PREON===true&&!on){document.body.classList.add('tbreveal');try{sfx('star')}catch(e){}clearTimeout(window.TBRT);window.TBRT=setTimeout(()=>document.body.classList.remove('tbreveal'),2600)}PREON=on;document.body.classList.toggle('pregame',on);if(on){document.body.classList.remove('phopen');const m=$('#phm');if(m)m.textContent='☰'}}
+preCheck();setInterval(preCheck,300);
+document.addEventListener('click',e=>{if(e.target&&e.target.id==='go'){document.body.classList.remove('pregame');
+ /* phones: go full screen so the fight fills the display (ignored where the browser doesn't allow it) */
+ if(PHONE()&&!(typeof offStand=='function'&&offStand())){const el=document.documentElement;try{const r=(el.requestFullscreen||el.webkitRequestFullscreen);if(r&&!document.fullscreenElement){const p=r.call(el,{navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{})}}catch(x){}try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(x){}}
+ setTimeout(phLayout,400)}},true);
+
+/* "NEW UPDATE!" splash after Tap to begin, the first time someone plays a new version */
+const DCVER=(()=>{let h=2166136261;const t=(document.scripts[0]&&document.scripts[0].text)||'';for(let i=0;i<t.length;i+=7)h=Math.imul(h^t.charCodeAt(i),16777619)>>>0;return h.toString(36)+t.length.toString(36)})();
+function updSplash(){return new Promise(res=>{const o=document.createElement('div');o.id='updn';const items=(typeof WN!=='undefined'?WN.slice(1,4):[]).map(w=>`<li><span>${w[0]}</span><b>${esc(w[1])}</b></li>`).join('');
+ o.innerHTML=`<div class="updc"><div class="updt">✨ NEW UPDATE! ✨</div><div class="upds">Developer Clash just got updated.</div>${items?`<ul>${items}</ul>`:''}<button id="updgo">LET'S GO ▸</button></div>`;document.body.appendChild(o);try{sfx('star')}catch(e){}
+ let done=0;const fin=()=>{if(done)return;done=1;o.classList.add('out');setTimeout(()=>{o.remove();res()},250)};o.querySelector('#updgo').onclick=()=>{try{ac()}catch(e){}fin()};setTimeout(fin,9000)})}
+const modeSelect46=modeSelect;modeSelect=async function(){if(S.ver&&S.ver!==DCVER&&!window.UPD_SHOWN){window.UPD_SHOWN=1;S.ver=DCVER;save();await updSplash()}else if(S.ver!==DCVER){S.ver=DCVER;save()}return modeSelect46.apply(this,arguments)};
+
+/* install button: phones always (any browser); computers only when the browser itself supports installing */
+if(typeof offUI==='function'){const offUI46=offUI;offUI=function(){offUI46();const i=$('#m4'),mb=$('#modebar');if(!mb)return;const can=OFFSRV&&!offStand()&&(OFFDP||PHONE()||offIOS());let b=i;if(can&&!b){b=document.createElement('button');b.id='m4';b.textContent='📲 INSTALL APP';b.title='Install Developer Clash so it plays offline';b.onclick=offInstall;mb.appendChild(b)}if(b)b.style.display=can?'':'none'}}
+offInstall=async function(){if(OFFDP){const e=OFFDP;OFFDP=null;try{await e.prompt();const r=await e.userChoice;if(r&&r.outcome!=='accepted')OFFDP=e}catch(x){}offUI();return}
+ if(PHONE()||offIOS())info('📲 Install the app','<p>1. Open your browser\'s menu — the <b>Share</b> button (square with an arrow) or the <b>⋮</b> / <b>☰</b> menu.</p><p>2. Tap <b>Add to Home Screen</b> or <b>Install app</b>.</p><p>3. Open Developer Clash from your home screen. It always has the newest update when you\'re online, and One Player works with no internet.</p>');
+ else info('📲 Install the app','<p>Look for the <b>install icon</b> in your browser\'s address bar, or <b>Install app</b> in your browser\'s menu.</p><p>Some computer browsers can\'t install apps — that\'s okay. Just bookmark this page: after your first visit it still opens without internet.</p>')};
+
+/* ===== m47: TIDY START MENU — extras tucked into one tappable bar; one "Don't understand?" guide link; short version lives inside the guide ===== */
+function tmoreTick(){const mb=$('#modebar');if(!mb)return;let w=$('#tmore');
+ if(!w){w=document.createElement('div');w.id='tmore';w.innerHTML='<button id="tmoreb" aria-expanded="false"><span>📰 NEWS · PREVIEWS · SUGGESTIONS</span><i>▾</i></button><div id="tmorein"></div>';mb.before(w);
+  w.querySelector('#tmoreb').onclick=()=>{const open=!w.classList.contains('open');w.classList.toggle('open',open);w.querySelector('#tmoreb').setAttribute('aria-expanded',open);try{ac();SFX.sel()}catch(e){}}}
+ if(w.nextElementSibling!==mb)mb.before(w);const inn=w.querySelector('#tmorein');['sadrow','sgbar'].forEach(id=>{const e=document.getElementById(id);if(e&&e.parentNode!==inn)inn.appendChild(e)});
+ const any=[...inn.children].some(c=>getComputedStyle(c).display!=='none');w.style.display=any?'':'none'}
+setInterval(tmoreTick,400);setTimeout(tmoreTick,50);
+
+/* the guide: start the short version from inside the full one */
+function tutShort(){if(!TUT)return tutorial(1);try{ac();SFX.sel()}catch(e){}TUT={i:0,g:(TUT.g||0)+1000,S:QSTEPS,q:true};fxs=[];parts=[];texts=[];tutGo(0)}
+const tutGo47=tutGo;tutGo=function(i){const r=tutGo47.apply(this,arguments);try{const p=$('#tut');if(p){let b=$('#tshort');if(!b){b=document.createElement('button');b.id='tshort';b.innerHTML='⚡ Don\'t want to read all this? <b>Tap for the short version</b>';b.onclick=tutShort;const pr=p.querySelector('.tprog');(pr&&pr.parentNode===p?pr:p.firstChild).after(b)}b.style.display=TUT&&!TUT.q?'':'none'}}catch(e){}return r};
+
+/* ===== m48: QUICK MATCH — find a real player online (phones + computers): Co-op Boss Rush or Versus. Fights run on the server. ===== */
+const EMOTES=['👍 GG!','🔥 Nice move!','😮 Whoa!','😂 Haha','🙏 Thanks!','💪 Let\'s go!'];let QK=null;
+function quickMenu(){if(!onlineAvailable())return info('⚡ Quick Match','<p>Quick Match connects you with real players through the Developer Clash server.</p><p>Open the game from its <b>web address</b> (your Render link) to play it.</p>');
+ if(navigator.onLine===false)return info('📴 Offline Mode','<p>Quick Match finds other players over the internet — Wi-Fi or mobile data — so it needs a connection.</p><p>Offline you can still play <b>One Player</b>, or <b>Two Player</b> on the same device.</p>');
+ if(busy&&P)return toast('Finish the current action first');if(ON&&ON.quick)return toast('You are already in a Quick Match');
+ document.querySelectorAll('#cre,#tut,#help').forEach(x=>x.remove());it++;INTRO=0;HALL=0;mode='intro';P=E=null;fs=[];fxs=[];$('#hud').style.display='none';$('#ctl').innerHTML='';$('#turn').style.display='none';
+ if(!S.cid){S.cid=Math.random().toString(36).slice(2)+Date.now().toString(36);save()}
+ const o=$('#ov');o.style.display='flex';o.style.background='#000c';
+ o.innerHTML=`<div id="cap" class="cltitle">⚡ QUICK MATCH</div><div class="qmsub">Get matched with a real player — on a phone or a computer.</div><div class="clcol qmcol"><label>Nickname (no real names needed)<input id="onn" maxlength="16"></label><label>Your fighter ${fighterPicker()}</label><div class="qmrow"><button class="big qmb" id="qmco">🤝 CO-OP BOSS RUSH<small>Team up against bosses that get harder every wave</small></button><button class="big qmb" id="qmvs">⚔️ VERSUS<small>1-on-1 against another player</small></button></div><button id="onb">◀ BACK</button><div id="onerr" style="color:#f88"></div></div>`;
+ $('#onn').value=S.qname||'';const sel=$('#onf');if(!devKey)[...sel.options].forEach(x=>{if(x.value=='samuel')x.remove()});if(S.qf&&[...sel.options].some(x=>x.value==S.qf))sel.value=S.qf;
+ $('#onb').onclick=()=>{ac();menu()};
+ const go=qm=>{ac();try{SFX.sel()}catch(e){}const name=cleanName($('#onn').value);if(!name)return $('#onerr').textContent='Enter a nickname';S.qname=name;S.qf=$('#onf').value;save();quickSearch(qm,name,pickedFighter())};
+ $('#qmco').onclick=()=>go('coop');$('#qmvs').onclick=()=>go('versus')}
+function quickSearch(qm,name,fighter){clearInterval(QK&&QK.iv);QK={qm,t0:Date.now()};const o=$('#ov');o.style.display='flex';o.style.background='#000c';
+ o.innerHTML=`<div id="cap" class="cltitle">🔎 FINDING ${qm=='coop'?'A TEAMMATE':'AN OPPONENT'}…</div><div class="qmspin" aria-hidden="true"></div><div class="qmsub" id="qmt" role="status">Searching for players online…</div><div id="onerr" style="color:#f88"></div><button id="qmx">✕ CANCEL</button>`;
+ $('#qmx').onclick=()=>{ac();quickCancel();quickMenu()};
+ QK.iv=setInterval(()=>{const t=$('#qmt');if(!t||!QK)return clearInterval(QK&&QK.iv);const s=Math.round((Date.now()-QK.t0)/1000);t.textContent='Searching… '+s+'s'+(s>=40?' — not many players online right now. Keep waiting, or cancel and play One Player.':'')},1000);
+ if(ON&&ON.ws){ON.left=true;try{ON.ws.close()}catch(e){}}ON=null;
+ onConnect({t:'quick',qmode:qm,name,fighter,cid:S.cid||''});
+ if(ON&&ON.ws){const ws=ON.ws,oc=ws.onclose,om=ws.onmessage;ws.onmessage=e=>{if(ON&&ON.ws===ws)om.call(ws,e)};ws.onclose=e=>{if(ON&&ON.ws===ws&&!ON.code&&!ON.left){const t=$('#qmt');if(t)t.textContent='Connection lost. Check your internet, then tap Cancel and try again.';clearInterval(QK&&QK.iv);return}oc&&oc.call(ws,e)}}}
+function quickCancel(){clearInterval(QK&&QK.iv);QK=null;if(ON&&ON.ws){ON.left=true;try{ON.ws.send(JSON.stringify({t:'qcancel'}))}catch(e){}try{ON.ws.close()}catch(e){}}ON=null}
+function quickCleanup(){clearInterval(QK&&QK.iv);QK=null;if(ON&&ON.ws){ON.left=true;try{ON.ws.send(JSON.stringify({t:'leave'}))}catch(e){}try{ON.ws.close()}catch(e){}}ON=null;try{clearTimer()}catch(e){}CL=null;CLASSBG=0;TPAUSE=0;document.querySelectorAll('#clhost,#clmenu,#clboard').forEach(x=>x.remove());fs=[];fxs=[];$('#ctl').innerHTML=''}
+function quickLeave(){quickCleanup();CLMODES.team=CLM0.team;CLMODES.duel=CLM0.duel;menu()}
+function quickEmote(m){if(!CL||!CL.players)return;const p=CL.players.find(x=>x.id===m.from);if(!p||!p.f)return;const f=p.f;txt(EMOTES[m.i]||'👍',f.x,f.y-150*(f.sc||1)-60,'#fff');try{SFX.sel()}catch(e){}}
+function quickBar(){let h=$('#clhost');if(!h){h=document.createElement('div');h.id='clhost';$('#stage').after(h)}const st=ON.st,msg=$('#clmsg')?$('#clmsg').textContent:'';
+ const me=CL&&CL.me,inB=st&&st.battles&&st.battles.length>0,between=st&&st.between,mate=ON.quick=='coop'?'teammate':'opponent';
+ const head=ON.quick=='coop'?`🤝 CO-OP BOSS RUSH · WAVE ${st?st.wave:1}${st&&st.best?' · BEST CLEARED: '+st.best:''}`:'⚔️ QUICK MATCH · VERSUS';
+ const voted=!!(st&&me&&(st.rv||[]).includes(me.id)),mateVoted=!!(st&&(st.rv||[]).length&&!voted);
+ let end='';if(ON.ended)end=`<button id="qnew" class="qmgo">🔎 FIND A NEW MATCH</button>`;
+ else if(st&&!inB&&!between)end=`<button id="qrm" class="qmgo" ${voted?'disabled':''}>${voted?'⏳ Waiting for your '+mate+'…':(ON.quick=='coop'?'🔁 PLAY AGAIN TOGETHER':'🔁 REMATCH')}</button>${mateVoted?'<span class="qmv">Your '+mate+' wants to play again!</span>':''}<button id="qnew">🔎 NEW ${mate.toUpperCase()}</button>`;
+ h.innerHTML=`<div class="clcode qmhead">${head}</div><div id="clmsg">${esc(msg)}</div>${ON.ended?'':`<div class="qmemo" aria-label="Reactions">${EMOTES.map((e,i)=>`<button data-e="${i}">${e}</button>`).join('')}</div>`}<div class="clhb">${end}<button id="qlv">🚪 LEAVE</button></div>`;
+ h.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{ac();if(ON&&ON.ws)try{ON.ws.send(JSON.stringify({t:'emote',i:+b.dataset.e}))}catch(e){}});
+ const rm=$('#qrm');if(rm)rm.onclick=()=>{ac();try{SFX.sel()}catch(e){}ON.ws.send(JSON.stringify({t:'qrematch'}))};
+ const nw=$('#qnew');if(nw)nw.onclick=()=>{ac();const qm=ON.quick,h0=ON.hello;quickCleanup();quickSearch(qm,h0.name,h0.fighter)};
+ $('#qlv').onclick=()=>{ac();quickLeave()}}
+const onMsg48=onMsg;onMsg=function(m){if(!ON)return;
+ if(m.t=='queued'||m.t=='qcancelled')return;
+ if(m.t=='joined'&&m.quick){ON.quick=m.quick;ON.ended=false;clearInterval(QK&&QK.iv);QK=null;toast(m.quick=='coop'?'🤝 Teammate found!':'⚔️ Opponent found!')}
+ if(m.t=='emote')return quickEmote(m);
+ if(m.t=='qend'){ON.ended=true;if(ON.st)ON.st.battles=[];if(CL)CL.active=null;classMsg((m.why=='drop'?'Your '+(ON.quick=='coop'?'teammate':'opponent')+' lost connection.':(m.name||'The other player')+' left the match.')+' Find a new match whenever you\'re ready.');$('#ctl').innerHTML='';try{quickBar()}catch(e){}return}
+ if(m.t=='state'&&m.quick){ON.quick=m.quick;(m.players||[]).forEach(x=>{if(x.ai)x.online=true})}
+ if(m.t=='error'&&ON.quick&&/Not available in Quick Match/.test(m.msg))return;
+ if(m.t=='joined'&&m.quick){const keep=S.clTut;const r=onMsg48.apply(this,arguments);S.clTut=keep;save();try{sessionStorage.removeItem('dcclassme')}catch(e){}return r}
+ return onMsg48.apply(this,arguments)};
+/* Quick Match has no lobby, no typed chat and no Class Mode tour */
+const clTutorial48=clTutorial;clTutorial=function(){if(ON&&ON.quick)return;return clTutorial48.apply(this,arguments)};
+setInterval(()=>document.body.classList.toggle('quickm',!!(ON&&ON.quick)),300);
+/* Quick Match uses its own banners instead of Class Mode's results card, lobby status bar and round board */
+const clResults48=clResults;clResults=function(){if(ON&&ON.quick)return;return clResults48.apply(this,arguments)};
+const CLM0={team:CLMODES.team,duel:CLMODES.duel};
+const onState48=onState;onState=function(st){if(st&&st.quick){CLMODES.team='CO-OP BOSS RUSH · WAVE '+(st.wave||1);CLMODES.duel='QUICK MATCH · VERSUS'}else{CLMODES.team=CLM0.team;CLMODES.duel=CLM0.duel}const r=onState48.apply(this,arguments);if(st&&st.quick&&CL)CL.round=0;return r};
+const onControls48=onControls;onControls=function(){if(ON&&ON.ended){$('#ctl').innerHTML='';return}return onControls48.apply(this,arguments)};
+/* event player that survives leaving mid-animation */
+pumpEvents=async function(){const O=ON;if(!O||O.anim)return;O.anim=true;while(ON===O&&O.q.length){const ev=O.q.shift();try{await playEvent(ev)}catch(e){}}O.anim=false;if(ON===O&&O.st)onState(O.st)};
+const onlineBar48=onlineBar;onlineBar=function(){if(ON&&ON.quick)return quickBar();return onlineBar48.apply(this,arguments)};
+const classLayout48=classLayout;classLayout=function(){const r=classLayout48.apply(this,arguments);try{if(ON&&ON.quick=='coop'&&ON.st)CL.players.forEach(p=>{if(p.sv&&p.sv.ai&&p.f){p.f.sc*=1.3;if(p.f.home)p.f.home.sc=p.f.sc}})}catch(e){}return r};
+const playEvent48=playEvent;playEvent=async function(ev){
+ if(ev.kind=='wave'){ban(`WAVE ${ev.wave}<br><small style="font-size:.45em">BOSS DOWN! A STRONGER BOSS IS COMING…</small>`,3000,'#fd4');try{SFX.victory()}catch(e){}return sleep(500)}
+ if(ev.kind=='coopOver'){ban(`DEFEATED ON WAVE ${ev.wave}<br><small style="font-size:.45em">${ev.best?'YOU CLEARED '+ev.best+' WAVE'+(ev.best>1?'S':'')+' TOGETHER':'SO CLOSE — TRY AGAIN!'}</small>`,3400,'#f66');try{SFX.defeat()}catch(e){}classMsg('Play again together, or find a new teammate.');return sleep(500)}
+ if(ev.kind=='qdone'){classMsg('Match over — tap REMATCH, or find a new opponent.');return}
+ return playEvent48.apply(this,arguments)};
+/* the Quick Match button sits with One Player / Two Player / Class Mode, plus a NEW card in the news bar */
+function qmTick(){const mb=$('#modebar');if(mb&&!$('#m5')){const b=document.createElement('button');b.id='m5';b.textContent='⚡ QUICK MATCH';b.title='Get matched with a real player online';b.onclick=()=>{ac();quickMenu()};const m3=$('#m3');m3?m3.after(b):mb.appendChild(b)}const m5=$('#m5');if(m5)m5.classList.toggle('offdim',navigator.onLine===false);
+ const row=$('#sadrow');if(row&&!$('#qmad')){const c=document.createElement('button');c.id='qmad';c.className='sad';c.style.setProperty('--c','#ffd36a');c.innerHTML='<i>NEW</i><b>⚡ QUICK MATCH</b><small>Team up vs harder and harder bosses, or fight a real player · tap to play</small>';c.onclick=()=>{ac();quickMenu()};row.prepend(c)}}
+setInterval(qmTick,500);setTimeout(qmTick,60);
+try{WN.splice(1,0,['⚡','QUICK MATCH','Get matched with a real player online — phone or computer. Team up in CO-OP BOSS RUSH against bosses that get harder every wave, or go 1-on-1 in VERSUS. No typing chat — just quick reactions like GG!'])}catch(e){}
 
 const doAct2=doAct;doAct=async function(a,t,c){if(c&&c.t=='asc'){await ascend(a);ruleAfterAct(a);hud();return}const s0=t&&t.stun;const r=await doAct2(a,t,c);if(t&&t.stun&&!s0)t.trapBy=a;return r};
 

@@ -64,3 +64,10 @@ Capitals, spaces and dashes are ignored for every key. `node server.js hash "som
 - The **📲 INSTALL APP** button appears on the menu. On iPhone/iPad, use Share → Add to Home Screen.
 - Offline, One Player plays fully. Class Mode, logins, developer keys and suggestion voting need the server, so they are unavailable until you reconnect. Developer permissions are never cached.
 - New uploads reach players the next time they open the game online.
+
+## Quick Match (online matchmaking)
+- **⚡ QUICK MATCH** sits next to One Player / Two Player / Class Mode, for everyone on phones and computers.
+- **Co-op Boss Rush:** two players team up against a server-controlled boss. Each wave brings a stronger boss with more health, harder hits and tougher armour.
+- **Versus:** 1-on-1 against another player, with rematch voting.
+- Fights run on the server with the same rules as Class Mode, so developer checks and the Samuel lock are enforced. Samuel needs developer access.
+- There's no typed chat, only six preset reactions. Needs internet (Wi-Fi or mobile data), so it isn't available offline.
