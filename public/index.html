@@ -500,6 +500,7 @@ body.rmo .card.sbknock{transform:translate(calc(var(--kx)*.3),calc(var(--ky)*.3)
 #greenin{position:fixed;inset:0;z-index:999;background:radial-gradient(circle,#1fd65a,#0a6a28);display:flex;align-items:center;justify-content:center;animation:rwg .5s}
 #ggo{width:94vw;height:90vh;border-radius:30px!important;background:#16b84a!important;border:6px solid #b6ffcc!important;color:#fff!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;box-shadow:0 0 80px #4f8;animation:pulse .8s infinite alternate}
 #ggo b{font:900 clamp(34px,8vw,96px) Rajdhani,Impact,sans-serif;letter-spacing:.04em;text-shadow:0 4px 0 #0a5a20}#ggo small{font:800 clamp(18px,3vw,32px) Rajdhani,sans-serif}#ggo i{font:700 clamp(14px,2vw,22px) Rajdhani,sans-serif;font-style:normal;opacity:.9}
+#offbar{position:fixed;bottom:8px;left:8px;z-index:9000;background:#2a1a00;color:#ffd36a;border:1px solid #ffb020;border-radius:999px;padding:4px 12px;font:600 13px Rajdhani,system-ui,sans-serif;letter-spacing:.5px;display:none;pointer-events:none;max-width:96vw;text-align:center}#m3.offdim{opacity:.45}#m4{background:linear-gradient(90deg,#1b6b3a,#22a35a)!important;color:#fff!important}
 </style>
 
 
@@ -3433,14 +3434,14 @@ function handSigns(d,m,auto){return new Promise(res=>{const seq=signSeq(d,m),rm=
 const dF41=dF;dF=function(f){dF41(f);if(f.signing&&f.al>.2){X.save();X.globalCompositeOperation='lighter';const x=f.x+f.ox+f.dir*20*f.sc,y=f.y+f.oy-75*f.sc;X.fillStyle=f.d.c;X.globalAlpha=.5+.4*Math.sin(T*20);X.beginPath();X.arc(x,y,12*f.sc,0,6.283);X.fill();X.restore()}};
 async function signGate(a,m,human){a.signing=1;try{return await handSigns(a.d,m,!human)}finally{a.signing=0}}
 /* offline (1P + 2P): mandatory before every special move and ultimate */
-const doAct41=doAct;doAct=async function(a,t,c){if(!window.VISUAL&&isSigner(a)&&c&&(c.t=='sp'||c.t=='ul')&&c.m&&mode=='battle'){const human=a===P||(M2()&&a===E);if(human&&!S.hsIntro){S.hsIntro=1;save();await new Promise(r=>{info('🤲 HAND SIGNS','Ninja fighters must weave hand signs before every special move and ultimate. Tap the six seals in the order shown — or press keys 1–6. If you miss, the move is cancelled and you can try again.');const iv=setInterval(()=>{if(getComputedStyle($('#info')).display=='none'){clearInterval(iv);r()}},200)})}
+const doAct41=doAct;doAct=async function(a,t,c){if(!window.VISUAL&&isSigner(a)&&c&&(c.t=='sp'||c.t=='ul')&&c.m&&mode=='battle'){const human=a===P||(M2()&&a===E);if(human&&!S.hsIntro){S.hsIntro=1;save();await new Promise(r=>{$('#ix').textContent='Next';info('🤲 HAND SIGNS','Kazeo and Kuroha weave lightning-fast hand signs before every special move and ultimate. Giant hands flash through the seals, then the move casts by itself — no tapping needed.');const iv=setInterval(()=>{if(getComputedStyle($('#info')).display=='none'){clearInterval(iv);$('#ix').textContent='Close';r()}},200)})}
  const ok=await signGate(a,c.m,human);if(!ok){if(human){busy=false;try{ui()}catch(e){}}return'cancel'}}return doAct41.apply(this,arguments)};
 /* Class Mode: you sign before the move is sent; everyone else sees the signs being woven */
 const onAct41=onAct;onAct=async function(x){try{const me=CL&&CL.me;if(me&&isSigner(me.f)&&x&&(x.kind=='sp'||x.kind=='ul')){const m=x.kind=='ul'?me.d.ul:me.d.sp[x.move];if(m){const ok=await signGate(me.f,m,true);if(!ok)return onControls()}}}catch(e){}return onAct41(x)};
 const playEvent41=playEvent;playEvent=async function(ev){try{if(ev&&(ev.kind=='sp'||ev.kind=='ul')&&watching(ev)&&CL.me&&ev.a!==CL.me.id){const a=CL.players.find(p=>p.id===ev.a);if(a&&isSigner(a.f)){const m=ev.kind=='ul'?a.d.ul:a.d.sp[ev.move];if(m)await signGate(a.f,m,false)}}}catch(e){}return playEvent41(ev)};
 /* advertise */
-try{WN.splice(1,0,['🤲','NINJA HAND SIGNS','Kazeo and Kuroha must now weave hand signs before every special move and ultimate. Six original seals — MOON, GALE, TIDE, EMBER, STONE, THUNDER. Bigger moves need longer sequences!'])}catch(e){}
-const title41=title;title=function(){const r=title41.apply(this,arguments);try{const row=$('#sadrow');if(row&&!$('#hsad')){const b=document.createElement('button');b.id='hsad';b.className='sad';b.style.setProperty('--c','#5ff0d8');b.innerHTML='<i>NEW</i><b>🤲 NINJA HAND SIGNS</b><small>Kazeo &amp; Kuroha must weave seals before every special · tap to practise</small>';b.onclick=()=>{ac();SFX.sel();const d=F.find(x=>x.id=='kazeo');handSigns(d,d.ul,false).then(ok=>toast(ok?'Perfect! You\'re ready.':'Keep practising!'))};row.prepend(b)}}catch(e){}return r};
+try{WN.splice(1,0,['🤲','NINJA HAND SIGNS','Kazeo and Kuroha now weave lightning-fast hand signs before every special move and ultimate — giant hands flash through six original seals (MOON, GALE, TIDE, EMBER, STONE, THUNDER), then the move casts.'])}catch(e){}
+const title41=title;title=function(){const r=title41.apply(this,arguments);try{const row=$('#sadrow');if(row&&!$('#hsad')){const b=document.createElement('button');b.id='hsad';b.className='sad';b.style.setProperty('--c','#5ff0d8');b.innerHTML='<i>NEW</i><b>🤲 NINJA HAND SIGNS</b><small>Kazeo &amp; Kuroha flash through seals before every special · tap to watch</small>';b.onclick=()=>{ac();SFX.sel();const d=F.find(x=>x.id=='kazeo');handSigns(d,d.ul,false)};row.prepend(b)}}catch(e){}return r};
 
 /* ===== m42: GIANT HAND-SIGN CINEMATIC — after the seals are entered, huge hands weave each one, then the move casts ===== */
 const HPOSE=[
@@ -3469,29 +3470,38 @@ function drawBigHand(g,P,mir,skin,sleeve,wrap,glow,t,s){g.save();g.scale(mir?-s:
  g.save();g.translate(-56,70);g.rotate(-.9+P.curl[0]*1.4);for(let k=0;k<2;k++){const L=[48,36][k],w=[30,26][k];const gr=g.createLinearGradient(-w/2,0,w/2,0);gr.addColorStop(0,shd(skin,-.2));gr.addColorStop(.5,shd(skin,.1));gr.addColorStop(1,shd(skin,-.25));g.fillStyle=gr;g.beginPath();g.moveTo(-w/2,0);g.lineTo(-w/2+2,-L);g.quadraticCurveTo(0,-L-w*.4,w/2-2,-L);g.lineTo(w/2,0);g.closePath();g.fill();g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=2.5;g.stroke();g.translate(0,-L);g.rotate(P.curl[0]*.9)}g.restore();
  // glowing rim light in the seal's colour
  g.globalCompositeOperation='lighter';g.strokeStyle=glow;g.globalAlpha=.35+.2*Math.sin(t*10);g.lineWidth=6;g.beginPath();g.moveTo(-58,0);g.quadraticCurveTo(-64,70,-44,118);g.stroke();g.restore()}
-function bigHands(d,seq){return new Promise(res=>{const rm=S.rmo||S.rs,nf=S.nf,L=LOOK[d.id]||{},skin=L.skin||d.skin||'#e8c4a0',sleeve=shd(L.o1||d.r||'#223',-.1),wrap=d.id=='kazeo'?'#e8eef0':null,glove=d.id=='kuroha';
- const cv=document.createElement('canvas');cv.id='bighands';cv.width=innerWidth;cv.height=innerHeight;document.body.appendChild(cv);const g=cv.getContext('2d');const per=rm?150:(seq.length>8?88:430),tot=per*seq.length+(rm?350:750);let t0=performance.now(),run=true,last=-1;const parts0=[];
- const loop=n=>{if(!run)return;const el=n-t0,t=el/1000,w=cv.width,h=cv.height,i=Math.min(seq.length-1,Math.floor(el/per)),q=(el%per)/per,fin=el>per*seq.length;g.clearRect(0,0,w,h);
-  const S_=SEALS[seq[i]],col=fin?d.c:S_.c;g.fillStyle=`rgba(4,3,10,${Math.min(.82,t*4)})`;g.fillRect(0,0,w,h);
-  const gr=g.createRadialGradient(w/2,h*.55,10,w/2,h*.55,Math.max(w,h)*.6);gr.addColorStop(0,ca(col,.45));gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);
-  // spinning seal ring behind the hands
-  g.save();g.translate(w/2,h*.5);g.rotate(t*(fin?6:1.5));g.strokeStyle=col;g.globalAlpha=.6;g.lineWidth=4;const R=Math.min(w,h)*.36;g.beginPath();g.arc(0,0,R,0,6.283);g.stroke();for(let k=0;k<12;k++){g.save();g.rotate(k*.5236);g.fillStyle=col;g.fillRect(R-6,-3,22,6);g.restore()}g.restore();g.globalAlpha=1;
-  if(i!==last&&!fin){last=i;try{tone(900+seq[i]*120,.04,'square',.06)}catch(e){}for(let k=0;k<(rm?3:8);k++)parts0.push({x:w/2,y:h*.45,vx:(Math.random()-.5)*14,vy:(Math.random()-.8)*12,l:1,c:S_.c})}
-  // the hands: snap into the pose, slight shake on impact
-  const snap=Math.min(1,q*(seq.length>8?7:4)),e=1-Math.pow(1-snap,3),P=HPOSE[seq[i]],s=Math.min(w,h)/560*(fin?1+(el-per*seq.length)/700*.25:1),sh=(q<.15&&!rm)?(Math.random()-.5)*10:0,cx=w/2+sh,cy=h*.56;
-  const sk=glove?'#2b2a38':skin;if(i>0&&!fin&&q<.6&&!rm){const PP=HPOSE[seq[i-1]];g.save();g.globalAlpha=.25*(1-q/.6);g.translate(cx+PP.dx*s,cy+PP.dy*s);drawBigHand(g,PP,false,sk,sleeve,wrap,col,t,s*1.05);g.restore();g.save();g.globalAlpha=.25*(1-q/.6);g.translate(cx-PP.dx*s,cy+PP.dy*s);drawBigHand(g,PP,true,sk,sleeve,wrap,col,t,s*1.05);g.restore()}g.save();g.translate(cx+P.dx*s*e-(1-e)*w*.3,cy+P.dy*s);drawBigHand(g,P,false,sk,sleeve,wrap,col,t,s*1.05);g.restore();
-  g.save();g.translate(cx-P.dx*s*e+(1-e)*w*.3,cy+P.dy*s);drawBigHand(g,P,true,sk,sleeve,wrap,col,t,s*1.05);g.restore();
-  // energy crackle between the hands
-  g.save();g.globalCompositeOperation='lighter';g.strokeStyle=col;g.lineWidth=3;for(let k=0;k<(rm?1:4);k++){let x=cx-40*s,y=cy-160*s;g.beginPath();g.moveTo(x,y);for(let j=0;j<6;j++){x+=14*s;y+=(Math.random()-.5)*40*s;g.lineTo(x,y)}g.stroke()}g.restore();
-  parts0.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.3;p.l-=.025;g.globalAlpha=Math.max(0,p.l);g.fillStyle=p.c;g.fillRect(p.x,p.y,5,5)});g.globalAlpha=1;
-  // seal name + progress
-  g.textAlign='center';g.font=`900 ${Math.round(Math.min(w,h)*.08)}px Rajdhani,Impact,sans-serif`;g.lineWidth=6;g.strokeStyle='#000';const label=fin?'CAST!':S_.k;g.strokeText(label,w/2,h*.16);g.fillStyle=col;g.fillText(label,w/2,h*.16);
-  g.font=`700 ${Math.round(Math.min(w,h)*.03)}px Rajdhani,sans-serif`;g.fillStyle='#fff';g.fillText(seq.length>8?(fin?'ALL '+seq.length+' SEALS COMPLETE':'SEAL '+(i+1)+' / '+seq.length):seq.map((v,k)=>k<=i||fin?SEALS[v].k:'·').join('  —  '),w/2,h*.16+Math.min(w,h)*.05);
-  if(fin&&!nf){const f=(el-per*seq.length)/(tot-per*seq.length);g.fillStyle=`rgba(255,255,255,${Math.max(0,.8-f*1.6)})`;g.fillRect(0,0,w,h)}
+function bigHands(d,seq){return new Promise(res=>{
+ /* m45: smooth flurry — every hand pose is painted once up front, then each frame only glides and cross-fades them */
+ const rm=S.rmo||S.rs,nf=S.nf,L=LOOK[d.id]||{},skin=L.skin||d.skin||'#e8c4a0',sleeve=shd(L.o1||d.r||'#223',-.1),wrap=d.id=='kazeo'?'#e8eef0':null,sk=d.id=='kuroha'?'#2b2a38':skin;
+ const cv=document.createElement('canvas');cv.id='bighands';const w=cv.width=innerWidth,h=cv.height=innerHeight;cv.style.width=w+'px';cv.style.height=h+'px';document.body.appendChild(cv);const g=cv.getContext('2d');
+ const s=Math.min(w,h)/720*1.05,HW=Math.ceil(620*s),HH=Math.ceil(760*s),OX=HW/2,OY=HH*.56;
+ const pre={};const hand=(i,mir)=>{const k=i+(mir?'r':'l');if(pre[k])return pre[k];const c=document.createElement('canvas');c.width=HW;c.height=HH;const x=c.getContext('2d');x.translate(OX,OY);drawBigHand(x,HPOSE[i],mir,sk,sleeve,wrap,SEALS[i].c,.157,s);return pre[k]=c};
+ [...new Set(seq)].forEach(i=>{hand(i,false);hand(i,true)});
+ const bg=document.createElement('canvas');bg.width=w;bg.height=h;{const x=bg.getContext('2d');x.fillStyle='rgba(4,3,10,.86)';x.fillRect(0,0,w,h);const gr=x.createRadialGradient(w/2,h*.55,10,w/2,h*.55,Math.max(w,h)*.6);gr.addColorStop(0,ca(d.c,.4));gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,w,h)}
+ const n=seq.length,per=rm?140:70,flur=per*n,tot=flur+(rm?380:560),R=Math.min(w,h)*.36,cx=w/2,cy=h*.62;const parts=[];let last=-1,t0=performance.now(),run=true;
+ const ease=x=>1-Math.pow(1-Math.min(1,Math.max(0,x)),3),lerp=(a,b,k)=>a+(b-a)*k;
+ const put=(i,mir,x,y,a,sc)=>{if(a<=.01)return;g.globalAlpha=a;const c=hand(i,mir);g.drawImage(c,x-OX*sc,y-OY*sc,HW*sc,HH*sc)};
+ const loop=now=>{if(!run)return;const el=now-t0,t=el/1000,fin=el>=flur,k=Math.min(n-1,Math.floor(el/per)),q=fin?1:(el-k*per)/per,cur=seq[k],prv=k>0?seq[k-1]:cur,col=fin?d.c:SEALS[cur].c;
+  g.clearRect(0,0,w,h);g.globalAlpha=Math.min(1,el/160);g.drawImage(bg,0,0);
+  /* seal ring */
+  g.save();g.translate(cx,h*.5);g.rotate(t*(fin?7:3));g.strokeStyle=col;g.globalAlpha=.55;g.lineWidth=4;g.beginPath();g.arc(0,0,R,0,6.283);g.stroke();for(let j=0;j<12;j++){g.rotate(.5236);g.fillStyle=col;g.fillRect(R-6,-3,22,6)}g.restore();
+  if(k!==last&&!fin){last=k;tone(700+cur*90,.035,'square',.035);if(!rm&&parts.length<70)for(let j=0;j<4;j++)parts.push({x:cx,y:cy-150*s,vx:(Math.random()-.5)*12,vy:-Math.random()*9-2,l:1,c:SEALS[cur].c})}
+  /* glide from the previous pose into the new one, cross-fading the two paintings */
+  const e=ease(q*1.8),A=HPOSE[prv],B=HPOSE[cur],dx=lerp(A.dx,B.dx,e)*s,dy=lerp(A.dy,B.dy,e)*s,ent=ease(el/180),slide=(1-ent)*w*.35;
+  const sc=fin?1+ease((el-flur)/(tot-flur))*.22:1+.035*(1-e);
+  const py=cy+dy,lx=cx+dx-slide,rx=cx-dx+slide;
+  if(prv!==cur&&e<1){put(prv,false,lx,py,(1-e),sc);put(prv,true,rx,py,(1-e),sc)}
+  put(cur,false,lx,py,prv!==cur?e:1,sc);put(cur,true,rx,py,prv!==cur?e:1,sc);g.globalAlpha=1;
+  /* burst of light where the hands meet */
+  g.save();g.globalCompositeOperation='lighter';const fl=fin?.9:(1-q)*.8,rr=(fin?160:90)*s;const gl=g.createRadialGradient(cx,cy-150*s,0,cx,cy-150*s,rr);gl.addColorStop(0,ca(col,fl));gl.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gl;g.fillRect(cx-rr,cy-150*s-rr,rr*2,rr*2);g.restore();
+  for(let j=parts.length-1;j>=0;j--){const p=parts[j];p.x+=p.vx;p.y+=p.vy;p.vy+=.35;p.l-=.04;if(p.l<=0){parts.splice(j,1);continue}g.globalAlpha=p.l;g.fillStyle=p.c;g.fillRect(p.x,p.y,5,5)}g.globalAlpha=1;
+  if(fin){const f=(el-flur)/(tot-flur);g.textAlign='center';g.font=`900 ${Math.round(Math.min(w,h)*.11)}px Rajdhani,Impact,sans-serif`;g.globalAlpha=Math.min(1,f*4);g.lineWidth=7;g.strokeStyle='#000';g.strokeText('CAST!',w/2,h*.2);g.fillStyle=d.c;g.fillText('CAST!',w/2,h*.2);g.globalAlpha=1;
+   if(!nf){g.fillStyle=`rgba(255,255,255,${Math.max(0,f*1.6-.6)})`;g.fillRect(0,0,w,h)}}
   if(el>=tot){run=false;cv.remove();res();return}requestAnimationFrame(loop)};
  sfx('charge');requestAnimationFrame(loop)})}
+
 /* run the giant hands after a successful sign sequence (players, the AI and online opponents alike) */
-const handSigns42=handSigns;handSigns=async function(d,m,auto){const ok=await handSigns42(d,m,auto);if(ok){try{const base=signSeq(d,m),reps=base.length<=3?6:base.length<=4?5:4,full=[];for(let r=0;r<reps;r++)full.push(...base);await bigHands(d,full)}catch(e){console.error(e)}}return ok};
+const handSigns42=handSigns;handSigns=async function(d,m,auto){/* m45: no seal-entry box — the giant hands flash through the seals on their own, then the move casts */try{const base=signSeq(d,m),reps=base.length<=3?6:4,full=[];for(let r=0;r<reps;r++)full.push(...base);await bigHands(d,full)}catch(e){console.error(e)}return true};
 
 /* ===== m43: the first 2 times you play, the introduction is mandatory (with a playful "are you sure?") ===== */
 let PLAYCOUNTED=false;
@@ -3502,6 +3512,39 @@ function forceIntro(){const sk=$('#is'),wa=$('#iw');if(!sk||!wa)return;const lef
   $('#sky').onclick=()=>{box.remove();sk.textContent='NO, I THINK YOU SHOULD.';sk.classList.add('skno');sfx('boom');setTimeout(()=>greenTakeover(wa),900)}}}
 function greenTakeover(wa){const o=document.createElement('div');o.id='greenin';let n=15;o.innerHTML=`<button id="ggo"><b>▶ WATCH THE INTRODUCTION</b><small>No, I think you should.</small><i id="gcount">Starting automatically in 15</i></button>`;document.body.appendChild(o);sfx('xform');
  const go=()=>{clearInterval(iv);o.remove();(wa&&wa.isConnected?wa:null)?wa.click():intro()};$('#ggo').onclick=go;const iv=setInterval(()=>{n--;const c=$('#gcount');if(c)c.textContent='Starting automatically in '+n;if(n<=0)go()},1000)}
+
+/* ===== m44: OFFLINE MODE (server/Render version only) =====
+   Installs a copy of the game on the device so One Player plays with no internet.
+   Class Mode, logins and developer powers stay server-checked: offline they are simply unavailable. */
+const OFFSRV=(typeof DC_API!=='undefined'&&DC_API!==null&&/^https?:/.test(location.protocol));
+let OFFDP=null;const offStand=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
+const offIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isOff=()=>navigator.onLine===false;
+const OFFMSG="You're offline. This needs internet — it comes back automatically when you reconnect.";
+if(OFFSRV){
+ /* app links */
+ try{const hd=document.head,add=(t,a)=>{const e=document.createElement(t);for(const k in a)e.setAttribute(k,a[k]);hd.appendChild(e)};
+  add('link',{rel:'manifest',href:'/manifest.webmanifest'});add('meta',{name:'theme-color',content:'#0e081e'});
+  add('link',{rel:'apple-touch-icon',href:'/icons/apple-180.png'});add('meta',{name:'apple-mobile-web-app-capable',content:'yes'});
+  add('meta',{name:'mobile-web-app-capable',content:'yes'});add('meta',{name:'apple-mobile-web-app-title',content:'Dev Clash'});
+  add('meta',{name:'apple-mobile-web-app-status-bar-style',content:'black-translucent'})}catch(e){}
+ /* offline copy */
+ if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js',{scope:'/'}).then(()=>navigator.serviceWorker.ready).then(()=>{window.OFFREADY=1;if(!S.offReady){S.offReady=1;save();setTimeout(()=>toast('✅ Ready to play offline! One Player now works with no internet.'),2500)}}).catch(e=>console.warn('offline mode unavailable',e))})}
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();OFFDP=e;offUI()});
+ window.addEventListener('appinstalled',()=>{OFFDP=null;offUI();toast('📲 Developer Clash installed! Open it from your home screen — even with no Wi-Fi.')});
+ /* server calls: fail politely when offline */
+ const api44=api;api=async function(p,b){if(isOff())return{error:OFFMSG,offline:1};try{return await api44(p,b)}catch(e){if(isOff())return{error:OFFMSG,offline:1};throw e}};
+ const classMenu44=classMenu;classMenu=function(){if(isOff()){info('📴 Offline Mode','<p>Class Mode is online multiplayer, so it needs internet.</p><p><b>One Player works fully offline</b> — fights, forms, hand signs, events and your saves.</p><p>Class Mode comes back by itself when you reconnect.</p>');return}return classMenu44.apply(this,arguments)};
+ const onConnect44=onConnect;onConnect=function(){if(isOff()){$('#onerr')&&($('#onerr').textContent=OFFMSG);toast(OFFMSG);return}return onConnect44.apply(this,arguments)};
+ window.addEventListener('offline',()=>{offUI();toast('📴 You went offline — One Player keeps working.')});
+ window.addEventListener('online',()=>{offUI();toast('📶 Back online — Class Mode and voting are available again.')});
+}
+function offUI(){if(!OFFSRV)return;let b=$('#offbar');if(!b){b=document.createElement('div');b.id='offbar';b.setAttribute('role','status');b.textContent='📴 OFFLINE — One Player works';b.title='Class Mode and voting come back when you reconnect.';document.body.appendChild(b)}b.style.display=(isOff()&&mode!=='battle'&&mode!=='class')?'block':'none';
+ const mb=$('#modebar');if(mb){let i=$('#m4');const can=!offStand()&&(OFFDP||offIOS());if(can&&!i){i=document.createElement('button');i.id='m4';i.textContent='📲 INSTALL APP';i.title='Install Developer Clash so it plays offline';i.onclick=offInstall;mb.appendChild(i)}if(i)i.style.display=can?'':'none';const m3=$('#m3');if(m3)m3.classList.toggle('offdim',isOff())}}
+async function offInstall(){if(OFFDP){const e=OFFDP;OFFDP=null;try{await e.prompt();const r=await e.userChoice;if(r&&r.outcome!=='accepted')OFFDP=e}catch(x){}offUI();return}
+ if(offIOS())info('📲 Install on iPhone / iPad','<p>1. Tap the <b>Share</b> button (square with an arrow) at the bottom of Safari.</p><p>2. Scroll and tap <b>Add to Home Screen</b>.</p><p>3. Tap <b>Add</b>. Open Developer Clash from your home screen — One Player works even with no internet.</p>');
+ else info('📲 Install','<p>Open your browser menu (⋮) and choose <b>Install app</b> or <b>Add to Home screen</b>.</p>')}
+if(OFFSRV){setInterval(offUI,1500);setTimeout(offUI,300)}
 
 const doAct2=doAct;doAct=async function(a,t,c){if(c&&c.t=='asc'){await ascend(a);ruleAfterAct(a);hud();return}const s0=t&&t.stun;const r=await doAct2(a,t,c);if(t&&t.stun&&!s0)t.trapBy=a;return r};
 

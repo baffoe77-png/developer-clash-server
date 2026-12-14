@@ -57,3 +57,10 @@ Capitals, spaces and dashes are ignored for every key. `node server.js hash "som
 - Admin panel (`/admin.html`): sign in with the permanent key, the 15-minute key or the end-access key. **End access** next to any session, or **END EVERYONE'S DEVELOPER ACCESS**.
 - In an online class, the owner (signed in with one of those keys) can enter the end-access key in the game's DEV KEY box to end one player's access or everyone's.
 - Ended limited keys become usable again, so players can re-enter their original key for a fresh timer.
+
+## Offline mode (install as an app)
+- `node build-client.js` also writes `public/sw.js` and `public/manifest.webmanifest`. Icons live in `public/icons/`.
+- Open the Render site once with internet. The game saves a copy on the device, and you'll see "Ready to play offline!".
+- The **📲 INSTALL APP** button appears on the menu. On iPhone/iPad, use Share → Add to Home Screen.
+- Offline, One Player plays fully. Class Mode, logins, developer keys and suggestion voting need the server, so they are unavailable until you reconnect. Developer permissions are never cached.
+- New uploads reach players the next time they open the game online.

@@ -87,7 +87,7 @@ const server=http.createServer(async(r,res)=>{hdr(r,res);const u=new URL(r.url,'
   return J(res,404,{error:'Not found'})}
  /* static files */
  let f=p=='/'?'/index.html':p;f=path.normalize(f).replace(/^(\.\.[/\\])+/,'');const full=path.join(__dirname,'public',f);if(!full.startsWith(path.join(__dirname,'public')))return J(res,403,{error:'Forbidden'});
- fs.readFile(full,(e,d)=>{if(e){res.writeHead(404);return res.end('Not found')}res.writeHead(200,{'Content-Type':full.endsWith('.html')?'text/html; charset=utf-8':'application/octet-stream'});res.end(d)})});
+ fs.readFile(full,(e,d)=>{if(e){res.writeHead(404);return res.end('Not found')}const ext=path.extname(full).toLowerCase(),CT={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.webmanifest':'application/manifest+json','.json':'application/json','.png':'image/png','.svg':'image/svg+xml','.ico':'image/x-icon'};const h={'Content-Type':CT[ext]||'application/octet-stream'};if(ext=='.html'||f=='/sw.js'||ext=='.webmanifest')h['Cache-Control']='no-cache';if(f=='/sw.js')h['Service-Worker-Allowed']='/';res.writeHead(200,h);res.end(d)})});
 /* Class Mode multiplayer (WebSockets on /class, same origin so dev sessions are recognised) */
 let CLS=null;try{CLS=require('./class.js').createAPI({page:path.join(__dirname,'public','index.html'),getRole:r=>{const s=session(r);return s?s.role:'none'},sessKey:sessKeyOf,endSession:k=>{const ok=endDevSession(k,'class-revoke');save();return ok},endAll:()=>endAllDev('class-revoke'),log:audit,hostGrace:+process.env.DC_HOST_GRACE_MS||20000,dropAfter:+process.env.DC_DROP_MS||45000})}catch(e){console.error('Class Mode disabled:',e.message)}
 server.on('upgrade',(req,sock)=>{if(!CLS||!CLS.upgrade(req,sock))sock.destroy()});
