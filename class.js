@@ -5,7 +5,10 @@
 const crypto=require('crypto'),fs=require('fs'),path=require('path'),vm=require('vm');
 /* ---------- roster: read the real fighter data out of the built game page ---------- */
 function loadRoster(file){const s=fs.readFileSync(file,'utf8');const a=s.indexOf('const mv='),b=s.indexOf('const F=['),c=s.indexOf('const mk=');if(a<0||b<0||c<0)throw new Error('roster not found in '+file);
- const code=s.slice(a,s.indexOf('\n',a))+'\n'+s.slice(b,c)+'\nthis.F=F;this.DCRULE=DCRULE;this.XFP=XFP;this.SCR=SCR;this.XFSTAGE2=XFSTAGE2;this.EYE=EYE;';const ctx={};vm.runInNewContext(code,ctx,{timeout:1000});ctx.F.DCRULE=ctx.DCRULE;ctx.F.XFP=ctx.XFP;ctx.F.SCR=ctx.SCR;ctx.F.XFSTAGE2=ctx.XFSTAGE2;ctx.F.EYE=ctx.EYE;return ctx.F}
+ const code=s.slice(a,s.indexOf('\n',a))+'\n'+s.slice(b,c)+'\nthis.F=F;this.mv=mv;this.DCRULE=DCRULE;this.XFP=XFP;this.SCR=SCR;this.XFSTAGE2=XFSTAGE2;this.EYE=EYE;';const ctx={};vm.runInNewContext(code,ctx,{timeout:1000});
+ /* Doku's Plague Doctor moves (added by the client module m92 at runtime) — same order as the client so move numbers match */
+ {const d=ctx.F.find(x=>x.id=='doku');if(d&&ctx.mv&&!d.sp.some(m=>m.k=='dk_slam'))d.sp.push(ctx.mv('Plague Staff Slam',30,2.6,'#9d3','dk_slam',{xo:1,ic:'🦯'}),ctx.mv("The Doctor's Curse",35,1.4,'#9d3','dk_curse',{xo:1,ic:'☁️'}),ctx.mv('Doctor! Doctor!',100,4.8,'#9d3','dk_doctor',{xo:1,big:1,ic:'🩺'}))}
+ctx.F.DCRULE=ctx.DCRULE;ctx.F.XFP=ctx.XFP;ctx.F.SCR=ctx.SCR;ctx.F.XFSTAGE2=ctx.XFSTAGE2;ctx.F.EYE=ctx.EYE;return ctx.F}
 const EL=['fire','lightning','flowers','plants','water','ice','light','darkness','wind','earth','poison','sound','crystal','metal'];
 const MS={blast:[20,1.9,'cblast'],beam:[25,2.2,'beam'],ball:[25,2.2,'orb'],punch:[20,1.9,'punch'],shield:[15,0,'shieldx'],barrage:[35,2.7,'cbarrage']},US={nova:'orb',mega:'beam',storm:'cbarrage'};
 const txt=(v,n)=>String(v==null?'':v).replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,n);
@@ -35,8 +38,8 @@ const push=r=>bcast(r,snapshot(r));
 function resetF(p){p.f=fighterState(p.def);if(p.dev)devBoost(p,true);const ru=p.rm&&p.rm.rule;if(ru)ru.mods.forEach(id=>{const q=DR.MODS[id];if(!q)return;if(q.hp){p.f.max*=q.hp;p.f.hp=p.f.max}if(q.atk)p.f.atk*=q.atk})}
 function devBoost(p,on){const F=p.f;if(!F)return;if(on&&!F.dvb){F.dvb=1;const r=F.hp/F.max;F.max*=1.25;F.hp=F.max*r}else if(!on&&F.dvb){F.dvb=0;const r=F.hp/F.max;F.max/=1.25;F.hp=F.hp>0?Math.max(1,F.max*r):0}}
 /* ---- combat (authoritative) ---- */
-function act(r,a,t,kind,mi,choice){const F=a.f,T=t.f,ev={a:a.id,t:t.id,kind,move:null,dmg:0,miss:false,notes:[]};F.blk=0;F.dg=0;const rand=()=>.9+rnd()*.2;let m=null;if(F.bloom>0&&['atk','sp','ul','blk','dg','ch','xf','dxf','asc'].includes(kind)){const d=F.bloom;F.bloom=0;F.hp=Math.max(0,F.hp-d);ev.bloomTick=d;ev.notes.push('GALE PETALS -'+d)}
- const hit=(raw)=>{if(T.dg&&rnd()<.65+rm(r,'dodge')+(T.eye?EYE.dodge[T.eye]:0)){ev.miss=true;if(T.eye&&F.hp>0){const c=Math.max(1,Math.round(T.atk*EYE.ctr[T.eye]/(F.def||1)));F.hp=Math.max(0,F.hp-c);ev.counter=(ev.counter||0)+c;ev.notes.push('ECLIPSE COUNTER')}if(t.def.id=='hakuto'&&F.hp>0){const c=Math.round(F.hp*.45);F.hp-=c;ev.counter=c;ev.notes.push('WHOOP')}return 0}const XA=XFP[a.def.id],XT=XFP[t.def.id];let d=raw;if(F.xf===1&&XA)d*=(kind=='sp'?XA.s:kind=='ul'?XA.u:kind=='atk'?XA.a:1)*((kind=='sp'||kind=='ul')&&F.xs2?1.1:1);if(T.xf===1&&XT)d/=XT.d;if(F.scr>0)d*=1-SCR.deb;if(T.scr>0)d/=1-SCR.deb;if(T.adef){d*=.12;T.adef=0;ev.notes.push('ABSOLUTE DEFENSE BROKEN')}else if(T.blk)d*=T.blk>1?.12:.35;d=Math.round(d/(T.def||1));T.hp=Math.max(0,T.hp-d);T.en=Math.min(100,T.en+10);ev.dmg+=d;return d};
+function act(r,a,t,kind,mi,choice){const F=a.f,T=t.f,ev={a:a.id,t:t.id,kind,move:null,dmg:0,miss:false,notes:[]};F.blk=0;F.dg=0;const rand=()=>.9+rnd()*.2;let m=null;if(F.cough>0&&['atk','sp','ul'].includes(kind)){F.cough--;if(rnd()<.4){ev.notes.push('COUGHING — TURN LOST');ev.cough=1;F.blk=0;ev.hpA=Math.round(F.hp);ev.hpT=Math.round(T.hp);return{ev}}ev.notes.push('COUGHING — WEAKER ATTACK');F.coughW=1}if(F.bloom>0&&['atk','sp','ul','blk','dg','ch','xf','dxf','asc'].includes(kind)){const d=F.bloom;F.bloom=0;F.hp=Math.max(0,F.hp-d);ev.bloomTick=d;ev.notes.push('GALE PETALS -'+d)}
+ const hit=(raw)=>{if(T.dg&&rnd()<.65+rm(r,'dodge')+(T.eye?EYE.dodge[T.eye]:0)){ev.miss=true;if(T.eye&&F.hp>0){const c=Math.max(1,Math.round(T.atk*EYE.ctr[T.eye]/(F.def||1)));F.hp=Math.max(0,F.hp-c);ev.counter=(ev.counter||0)+c;ev.notes.push('ECLIPSE COUNTER')}if(t.def.id=='hakuto'&&F.hp>0){const c=Math.round(F.hp*.45);F.hp-=c;ev.counter=c;ev.notes.push('WHOOP')}return 0}const XA=XFP[a.def.id],XT=XFP[t.def.id];let d=raw;if(F.xf===1&&XA)d*=(kind=='sp'?XA.s:kind=='ul'?XA.u:kind=='atk'?XA.a:1)*((kind=='sp'||kind=='ul')&&F.xs2?1.1:1);if(T.xf===1&&XT)d/=XT.d;if(F.scr>0)d*=1-SCR.deb;if(T.scr>0)d/=1-SCR.deb;if(T.adef){d*=.12;T.adef=0;ev.notes.push('ABSOLUTE DEFENSE BROKEN')}else if(T.blk)d*=T.blk>1?.12:.35;if(F.coughW)d*=.75;d=Math.round(d/(T.def||1));T.hp=Math.max(0,T.hp-d);T.en=Math.min(100,T.en+10);ev.dmg+=d;return d};
  if(F.scrDis>0&&['atk','sp','ul'].includes(kind))return{err:'Disoriented — you can only Block, Dodge or Charge this turn'};
  const tk=a.def.id=='taro'?1+Math.min(1000,F.cg||0)/1000:1;
  if(kind=='atk'){hit(F.atk*(F.ch?1.6:1)*rand()*(F.boost?1.1:1)*(F.dvb?1.25:1)*tk);F.ch=0;F.en=Math.min(100,F.en+14)}
@@ -49,6 +52,9 @@ function act(r,a,t,kind,mi,choice){const F=a.f,T=t.f,ev={a:a.id,t:t.id,kind,move
   if(m.dev&&!a.dev)return{err:'This ability needs developer access'};if(kind=='ul'&&F.en<100)return{err:'Ultimate needs 100 energy'};if(kind=='sp'&&F.en<m.cost)return{err:'Not enough energy'};if(F.cd[m.n]>0)return{err:'On cooldown'};
   F.en=kind=='ul'?0:F.en-m.cost;if(m.cd)F.cd[m.n]=m.cd+1;const mult=m.m*(F.ch?1.6:1);F.ch=0;const k=m.k;
   if(k=='goat'){const ch=[1,2,3].includes(choice)?choice:2;ev.choice=ch;if(ch==1){if(!F.goat){F.goat=1;F.atk*=1.15*1.35;F.def=Math.max(F.def||1,1.4)}F.en=20;ev.notes.push('THE DEVELOPER — POWER-UP')}else if(ch==3){F.goat=1;F.gmax=1;F.atk*=2;F.def=2;F.en=100;ev.notes.push('SECRET MAXIMUM POWER')}else{F.goat=1;if(r.set.bal)hit(F.atk*4);else{ev.dmg=Math.ceil(T.hp);T.hp=0;ev.notes.push('THE DEVELOPER')}}}
+  else if(k=='dk_curse'){hit(F.atk*mult*rand());if(T.hp>0){T.cough=2;ev.notes.push("THE DOCTOR'S CURSE — COUGHING FOR 2 TURNS")}}
+  else if(k=='dk_slam'){hit(F.atk*mult*rand());if(T.hp>0)ev.notes.push('PLAGUE STAFF SLAM — KNOCKED BACK')}
+  else if(k=='dk_doctor'){hit(F.atk*mult*rand());ev.notes.push('DOCTOR! DOCTOR!')}
   else if(k=='fivehead'){const d=Math.round(T.hp*.35);T.hp-=d;ev.dmg=d}
   else if(k=='cage'||k=='tfreeze'){if(m.det){const c=Math.round(F.hp*.1);F.hp-=c;ev.self=c}T.stun=1;ev.notes.push('TRAPPED');if(m.m)hit(F.atk*m.m*rand())}
   else if(['shieldx','celshield','authority','aura','adef'].includes(k)){F.blk=2;if(k=='adef')F.adef=1;if(k=='aura')F.hp=Math.min(F.max,F.hp+F.max*.12)}
@@ -65,7 +71,7 @@ function act(r,a,t,kind,mi,choice){const F=a.f,T=t.f,ev={a:a.id,t:t.id,kind,move
  if(F.xft&&kind!='xf'){F.xft--;if(!F.xft){F.xf=0;F.atk/=1.35*1.15;F.max/=1.2*1.15;F.hp=Math.min(F.hp,F.max);ev.notes.push('FORM ENDED')}}
  if(r.rule){const en=rm(r,'en'),hl=rm(r,'heal'),cg=rm(r,'cg');if(en)F.en=Math.min(100,F.en+en);if(hl&&F.hp>0)F.hp=Math.min(F.max,F.hp+F.max*hl);if(cg)F.cg=Math.min(990,F.cg+cg)}
  if(F.xf===1&&kind!='xf')F.en=Math.min(100,F.en+4);if(F.scr>0&&kind!='xf'){if(F.scrDis>0&&!['atk','sp','ul'].includes(kind))F.scrDis--;F.scr--;if(!F.scr){F.scrDis=0;ev.notes.push('SYSTEM RESTORED')}}
- for(const n in F.cd)if(F.cd[n]>0)F.cd[n]--;ev.hpA=Math.round(F.hp);ev.hpT=Math.round(T.hp);return{ev}}
+ for(const n in F.cd)if(F.cd[n]>0)F.cd[n]--;ev.hpA=Math.round(F.hp);ev.hpT=Math.round(T.hp);F.coughW=0;return{ev}}
 const BADW=/f+u+c+k|sh[i1]t|b[i1]tch|\ba+s+s+(hole)?\b|d[i1]ck|pussy|cunt|nigg|fag|retard|\bslut|\bwhore|porn|\bsex\b|kys|kill yourself/gi;
 function cleanChat(t){return String(t==null?'':t).replace(/[\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim().slice(0,200).replace(BADW,m=>'*'.repeat(m.length))}
 let mseq=1;function sys(r,text){const m={t:'chat',id:'m'+(mseq++),ch:'sys',text,ts:Date.now()};(r.chat=r.chat||[]).push(m);if(r.chat.length>120)r.chat.shift();bcast(r,m)}
@@ -212,4 +218,4 @@ onClose=(f=>function(ws){qDrop(ws);return f(ws)})(onClose);
 snapshot=(f=>function(r){const s=f(r);if(r.quick){s.quick=r.quick;s.wave=r.wave;s.best=r.best;s.rv=Object.keys(r.rv||{});s.between=!!r.qT;s.players.forEach(x=>{const p=r.players.get(x.id);if(p&&p.ai)x.ai=1})}return s})(snapshot);
 function revokeAll(){for(const r of rooms.values())for(const p of r.players.values())if(p.dev){p.dev=false;devBoost(p,false);send(p,{t:'devRevoked'})}for(const r of rooms.values())push(r)}
 return{revokeAll,upgrade(req,sock){if(new URL(req.url,'http://x').pathname!=='/class')return false;if(!wsAccept(req,sock))return false;const role=getRole(req);const ws={sock,role,sk:opts.sessKey?opts.sessKey(req):null,dev:['perm','own15','limited','free'].includes(role)};wsReader(sock,s=>handle(ws,s),()=>onClose(ws));return true},rooms,_act:act}}
-module.exports={createAPI,loadRoster};
+module.exports={createAPI,loadRoster,wsAccept,wsFrame,wsReader};

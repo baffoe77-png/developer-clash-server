@@ -71,3 +71,14 @@ Capitals, spaces and dashes are ignored for every key. `node server.js hash "som
 - **Versus:** 1-on-1 against another player, with rematch voting.
 - Fights run on the server with the same rules as Class Mode, so developer checks and the Samuel lock are enforced. Samuel needs developer access.
 - There's no typed chat, only six preset reactions. Needs internet (Wi-Fi or mobile data), so it isn't available offline.
+
+
+## Adventure Mode — Explore Together (online)
+`advworld.js` adds a second WebSocket endpoint at `/adv` (no extra packages). Players who press **👥 → GO ONLINE** in Adventure Mode see each other's heroes on the same planet, walking and flying in real time.
+- Public worlds per planet (auto-split at 40 players), or private worlds with a 6-letter party code.
+- Positions and preset emotes only: no typed chat, no combat between players. Names are cleaned (length, symbols, bad words), positions are clamped, and each connection is rate-limited.
+- Test: start the server, then `ADV_WS=ws://localhost:PORT/adv node tests/adv_online_test.mjs` (13 checks).
+- The artifact copy (no server) shows "needs the game server" in the panel.
+
+## F&B Sports (3D)
+Runs fully in the browser (no server needed). three.js is loaded from `/vendor/three.module.min.js` when served by this server.
