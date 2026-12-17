@@ -1,0 +1,8 @@
+Textures, sky and plant models from Poly Haven (https://polyhaven.com) — CC0 (public domain):
+knotted_pine_bark, aerial_grass_rock, brown_mud_leaves_01, rock_face, snow_02, kloofendal_48d_partly_cloudy_puresky, fern_02, celandine_01, fir_sapling (rendered into fir_frond.png).
+
+people/ — Microsoft Rocketbox avatar library (https://github.com/microsoft/Microsoft-Rocketbox), MIT License, Copyright (c) 2020 Microsoft.
+  Avatars used: Male_Adult_04, 06, 09, 12, 16; Female_Adult_01, 08, 17. Converted (FBX -> compact .bin/.json), textures resized, recolour masks added.
+
+pg_<planet>.jpg — Poly Haven (CC0) ground textures, converted to greyscale detail: aerial_rocks_02 (Infernia), asphalt_02 (Cyberion), forest_leaves_02 (Umbra), rocky_trail (Titan Prime), mud_cracked_dry_03 (Unknown).
+bd_wood/bd_wall/bd_roof.jpg — Poly Haven (CC0): weathered_planks, rough_plaster_brick, roof_slates_02 (greyscale detail for buildings).
