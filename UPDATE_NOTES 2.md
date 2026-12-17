@@ -1,0 +1,6 @@
+# Developer Clash — CENTER UPDATE (Dec 17)
+Setup: Node 18+. `node server.js init` (prints your developer key hash), then `DC_PERM_HASH=<hash> node server.js` (PORT optional). The server serves the game at `/` with all assets in public/assets.
+New in this update: realistic people (Microsoft Rocketbox, MIT — see public/assets/people/ROCKETBOX_LICENSE.md), Poly Haven textures/HDRI/plants (CC0, CREDITS.txt), realistic planets/buildings/creator/intro, sports crowds of realistic people, NEW BOSS surprise in the intro, F&B intro in real 3D (camera through the B and the F), F&B power-up orbs, basketball + football tutorials, Adventure boss creature models, breath vapour, footprints, realistic lake water with swimming/diving/splashes/waves, waterfall mist, Umbra conifers, Secret Corruption Event, Master Boss Expansion, Doku's moves online.
+Tests run: server 36/36, online Adventure 13/13, Doku online 6/6 (tests/doku_online_test.mjs), desktop + phone regression of every mode and planet, all 3D boss fights, all Boss Expansion bosses, corruption encounters 1 + 3, tutorials, intros.
+Corruption Event: encounters 1, 2 and 3 all re-tested and passing (the earlier encounter-2 failure was the test starting too early while other tests ran at the same time).
+Known limits: no rivers in the world yet; speed only measured in a software renderer (real phones/PCs are faster).
