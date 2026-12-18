@@ -10764,20 +10764,20 @@ function profBundle(){const x={};profExtraKeys().forEach(k=>x[k]=localStorage.ge
 function profApply(b){profExtraKeys().forEach(k=>localStorage.removeItem(k));if(b&&b.x)for(const k in b.x)try{localStorage.setItem(k,b.x[k])}catch(e){}try{localStorage.setItem('dc',JSON.stringify((b&&b.dc)||{}))}catch(e){}}
 async function profPBK(pw,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:150000,hash:'SHA-256'},k,256);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const PSRV=()=>typeof OFFSRV!=='undefined'&&OFFSRV;
-let PROF={id:null,name:null,lastUp:''};
+let PROF={id:null,name:null,lastUp:'',guest:0};
 /* ---------- boot: apply a profile chosen on the previous load, or ask who is playing ---------- */
-(function(){try{const pend=sessionStorage.getItem('dcprof_pending');if(pend){sessionStorage.removeItem('dcprof_pending');const P0=JSON.parse(pend);profApply(P0.b);const d=profDB();d.act=P0.id;if(!d.list.some(p=>p.id==P0.id))d.list.push({id:P0.id,name:P0.name,srv:!!P0.srv});profPut(d);localStorage.setItem('dcclaimed','1');sessionStorage.setItem('dcprof_ok',P0.id);location.reload();return}}catch(e){console.error(e)}})();
+(function(){try{const pend=sessionStorage.getItem('dcprof_pending');if(pend){sessionStorage.removeItem('dcprof_pending');const P0=JSON.parse(pend);profApply(P0.b);const d=profDB();d.act=P0.id;if(P0.id!=='guest'&&!d.list.some(p=>p.id==P0.id))d.list.push({id:P0.id,name:P0.name,srv:!!P0.srv});profPut(d);if(P0.id!=='guest')localStorage.setItem('dcclaimed','1');sessionStorage.setItem('dcprof_ok',P0.id);location.reload();return}}catch(e){console.error(e)}})();
 function profUnlocked(){const d=profDB();return d.act&&sessionStorage.getItem('dcprof_ok')===d.act}
-function profBoot(){const d=profDB();if(profUnlocked()){const p=d.list.find(x=>x.id==d.act);PROF.id=d.act;PROF.name=p?p.name:'';PROF.lastUp=JSON.stringify(profBundle());return}
+function profBoot(){const d=profDB();if(d.act==='guest'&&sessionStorage.getItem('dcprof_ok')==='guest'){PROF.guest=1;return}if(profUnlocked()){const p=d.list.find(x=>x.id==d.act);PROF.id=d.act;PROF.name=p?p.name:'';PROF.lastUp=JSON.stringify(profBundle());return}
  if(navigator.webdriver&&sessionStorage.getItem('dcprof_skip'))return;profScreen()}
 /* ---------- the "WHO'S PLAYING?" screen ---------- */
-async function profScreen(msg){document.querySelectorAll('#profscr').forEach(x=>x.remove());const o=document.createElement('div');o.id='profscr';document.body.appendChild(o);
+async function profScreen(msg,mode){document.querySelectorAll('#profscr').forEach(x=>x.remove());const o=document.createElement('div');o.id='profscr';document.body.appendChild(o);
  let list=[];if(PSRV()){try{const r=await api('/api/profile/list');list=(r.profiles||[]).map(p=>({id:p.id,name:p.name,srv:1}))}catch(e){o.innerHTML='<div class="pfbox"><h1>WHO’S PLAYING?</h1><p class="pferr">Can’t reach the game server. Check your internet and try again.</p><button id="pfretry">↻ TRY AGAIN</button></div>';o.querySelector('#pfretry').onclick=()=>profScreen();return}}
  else list=profDB().list;
  const ini=n=>esc((n||'?').trim().charAt(0).toUpperCase());const col=n=>{let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))%360;return`hsl(${h},70%,55%)`};
  o.innerHTML=`<div class="pfbox"><h1>WHO’S PLAYING?</h1><small>Every player has their own private save. ${PSRV()?'Profiles are kept on the game server.':'Profiles are kept on this device.'}</small>${msg?`<p class="pfmsg">${esc(msg)}</p>`:''}
-  <div class="pflist">${list.map(p=>`<button class="pfc" data-id="${esc(p.id)}"><i style="background:${col(p.name)}">${ini(p.name)}</i><b>${esc(p.name)}</b></button>`).join('')}<button class="pfc pfnew" id="pfnew"><i>＋</i><b>NEW PLAYER</b></button></div></div>`;
- o.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>profAsk(list.find(p=>p.id==b.dataset.id)));o.querySelector('#pfnew').onclick=()=>profCreate(list)}
+  <div class="pfbb pftop"><button id="pfnew2" class="go">＋ CREATE PROFILE</button><button id="pfskip">SKIP ▶ PLAY AS GUEST</button></div><small>A profile is optional: it keeps a private, password-protected save. Guests can play everything and create a profile later from MORE.</small><div class="pflist">${list.map(p=>`<button class="pfc" data-id="${esc(p.id)}"><i style="background:${col(p.name)}">${ini(p.name)}</i><b>${esc(p.name)}</b></button>`).join('')}<button class="pfc pfnew" id="pfnew"><i>＋</i><b>NEW PLAYER</b></button></div></div>`;
+ o.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>profAsk(list.find(p=>p.id==b.dataset.id)));o.querySelector('#pfnew').onclick=()=>profCreate(list);o.querySelector('#pfskip').onclick=()=>profGuest();o.querySelector('#pfnew2').onclick=()=>profCreate(list);if(mode=='create')profCreate(list)}
 function profForm(html){const o=$('#profscr');o.innerHTML=`<div class="pfbox">${html}</div>`;return o}
 function profAsk(p){const o=profForm(`<h1>${esc(p.name)}</h1><small>Enter your password to unlock your save.</small><input id="pfpw" type="password" autocomplete="current-password" placeholder="Password" maxlength="100"><p class="pferr" id="pferr"></p><div class="pfbb"><button id="pfgo" class="go">🔓 UNLOCK</button><button id="pfback">◀ BACK</button></div>`);
  const pw=o.querySelector('#pfpw');pw.focus();pw.onkeydown=e=>{if(e.key=='Enter')o.querySelector('#pfgo').click()};o.querySelector('#pfback').onclick=()=>profScreen();
@@ -10785,25 +10785,28 @@ function profAsk(p){const o=profForm(`<h1>${esc(p.name)}</h1><small>Enter your p
   try{if(PSRV()){const r=await api('/api/profile/login',{id:p.id,pw:v});if(r.error)return er.textContent=r.error;const sv=await api('/api/profile/save');let b=sv.data;
     if(!b){const bk=localStorage.getItem('dcp_'+p.id);b=bk?JSON.parse(bk):{dc:{}};try{await api('/api/profile/save',{data:b})}catch(e){}}profSwitchTo(p.id,p.name,b,1)}
    else{const d=profDB(),L=d.list.find(x=>x.id==p.id);if(!L)return er.textContent='Profile not found.';const h=await profPBK(v,L.salt);if(h!==L.hash)return er.textContent='Wrong password.';const bk=localStorage.getItem('dcp_'+p.id);profSwitchTo(p.id,p.name,bk?JSON.parse(bk):{dc:{}},0)}}catch(e){console.error(e);er.textContent='Something went wrong — try again.'}}}
-function profCreate(list){const unclaimed=!localStorage.getItem('dcclaimed')&&(()=>{try{const x=JSON.parse(localStorage.getItem('dc')||'{}');return Object.keys(x).length>3}catch(e){return false}})();
+function profCreate(list){const unclaimed=PROF.guest||!localStorage.getItem('dcclaimed')&&(()=>{try{const x=JSON.parse(localStorage.getItem('dc')||'{}');return Object.keys(x).length>3}catch(e){return false}})();
  const o=profForm(`<h1>NEW PLAYER</h1><input id="pfn" maxlength="20" placeholder="Your name" autocomplete="username"><input id="pfp1" type="password" maxlength="100" placeholder="Make a password (4+ characters)" autocomplete="new-password"><input id="pfp2" type="password" maxlength="100" placeholder="Type the password again" autocomplete="new-password">
-  ${unclaimed?'<label class="pfck"><input type="checkbox" id="pfkeep" checked> Bring the progress already on this device into this profile</label>':''}<p class="pferr" id="pferr"></p><div class="pfbb"><button id="pfgo" class="go">✔ CREATE PROFILE</button><button id="pfback">◀ BACK</button></div><small>Don’t forget your password — nobody else can open your save.</small>`);
- o.querySelector('#pfn').focus();o.querySelector('#pfback').onclick=()=>profScreen();
+  ${unclaimed?'<label class="pfck"><input type="checkbox" id="pfkeep" checked> Bring the progress already on this device into this profile</label>':''}<p class="pferr" id="pferr"></p><div class="pfbb"><button id="pfgo" class="go">✔ CREATE PROFILE</button><button id="pfback">◀ BACK</button>${PROF.guest?'<button id="pfstay">KEEP PLAYING AS GUEST</button>':''}</div><small>Don’t forget your password — nobody else can open your save.</small>`);
+ o.querySelector('#pfn').focus();o.querySelector('#pfback').onclick=()=>profScreen();const ps=o.querySelector('#pfstay');if(ps)ps.onclick=()=>o.remove();
  o.querySelector('#pfgo').onclick=async()=>{const er=o.querySelector('#pferr'),n=o.querySelector('#pfn').value.replace(/[<>"'`]/g,'').trim().slice(0,20),a=o.querySelector('#pfp1').value,b2=o.querySelector('#pfp2').value;
   if(n.length<2)return er.textContent='Pick a name with at least 2 letters.';if(a.length<4)return er.textContent='The password needs at least 4 characters.';if(a!==b2)return er.textContent='The two passwords don’t match.';
   if(list.some(p=>p.name.toLowerCase()==n.toLowerCase()))return er.textContent='That name is taken — pick another one.';const keep=!!(o.querySelector('#pfkeep')&&o.querySelector('#pfkeep').checked);const b=keep?profBundle():{dc:{}};er.textContent='Creating…';
   try{if(PSRV()){const r=await api('/api/profile/create',{name:n,pw:a});if(r.error)return er.textContent=r.error;const u=await fetch((DC_API||'')+'/api/profile/save',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json','X-DC':'1'},body:JSON.stringify({data:b})});profSwitchTo(r.id,r.name,b,1)}
    else{const salt=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join(''),hash=await profPBK(a,salt),id='l'+Date.now().toString(36);const d=profDB();d.list.push({id,name:n,salt,hash});profPut(d);profSwitchTo(id,n,b,0)}}catch(e){console.error(e);er.textContent='Something went wrong — try again.'}}}
 /* switching never touches another player's save: the current one is stored first, then the page restarts cleanly with the new one */
-function profSwitchTo(id,name,bundle,srv){try{localStorage.setItem('dcp_'+id,JSON.stringify(bundle))}catch(e){}sessionStorage.setItem('dcprof_pending',JSON.stringify({id,name,srv,b:bundle}));location.reload()}
-async function profFlush(){if(!PROF.id)return;const b=profBundle(),t=JSON.stringify(b);try{localStorage.setItem('dcp_'+PROF.id,t)}catch(e){}if(PSRV()&&t!==PROF.lastUp){try{const r=await fetch((DC_API||'')+'/api/profile/save',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json','X-DC':'1'},body:JSON.stringify({data:b})});if(r.ok)PROF.lastUp=t;else if(r.status==401){/* signed out on the server: ask for the password again */PROF.id=null;sessionStorage.removeItem('dcprof_ok');profScreen('Please unlock your profile again.')}}catch(e){}}}
-setInterval(()=>{if(PROF.id)profFlush()},6000);
+function profSwitchTo(id,name,bundle,srv){if(PROF.guest&&id!=='guest')try{localStorage.removeItem('dcp_guest')}catch(e){}try{localStorage.setItem('dcp_'+id,JSON.stringify(bundle))}catch(e){}sessionStorage.setItem('dcprof_pending',JSON.stringify({id,name,srv,b:bundle}));location.reload()}
+async function profFlush(){if(PROF.guest){try{localStorage.setItem('dcp_guest',JSON.stringify(profBundle()))}catch(e){}return}if(!PROF.id)return;const b=profBundle(),t=JSON.stringify(b);try{localStorage.setItem('dcp_'+PROF.id,t)}catch(e){}if(PSRV()&&t!==PROF.lastUp){try{const r=await fetch((DC_API||'')+'/api/profile/save',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json','X-DC':'1'},body:JSON.stringify({data:b})});if(r.ok)PROF.lastUp=t;else if(r.status==401){/* signed out on the server: ask for the password again */PROF.id=null;sessionStorage.removeItem('dcprof_ok');profScreen('Please unlock your profile again.')}}catch(e){}}}
+setInterval(()=>{if(PROF.id||PROF.guest)profFlush()},6000);
+/* SKIP: play straight away as a guest (a guest never sees a profile's save) */
+function profGuest(){const d=profDB();try{ac()}catch(e){}if(d.act&&d.act!=='guest'){const gb=localStorage.getItem('dcp_guest');let b={dc:{}};try{if(gb)b=JSON.parse(gb)}catch(e){}sessionStorage.setItem('dcprof_pending',JSON.stringify({id:'guest',name:'Guest',srv:0,b}));location.reload();return}
+ d.act='guest';profPut(d);sessionStorage.setItem('dcprof_ok','guest');PROF.guest=1;PROF.id=null;document.querySelectorAll('#profscr').forEach(x=>x.remove())}
 async function profLogout(){await profFlush();try{if(PSRV())await api('/api/profile/logout',{})}catch(e){}try{if(PSRV())await api('/api/logout',{})}catch(e){}
  profExtraKeys().forEach(k=>localStorage.removeItem(k));localStorage.removeItem('dc');const d=profDB();d.act=null;profPut(d);sessionStorage.removeItem('dcprof_ok');location.reload()}
-function profChip(el){const b=document.createElement('button');b.className='pfchip';b.innerHTML=`👤 ${esc(PROF.name||'Player')} · SWITCH PLAYER`;b.onclick=async()=>{if(await ask('Switch player? Your progress is saved first.','Switch','Cancel'))profLogout()};el.appendChild(b)}
+function profChip(el){const b=document.createElement('button');b.className='pfchip';if(PROF.guest){b.innerHTML='👤 GUEST · CREATE PROFILE';b.title='Create a password-protected profile — your guest progress comes with you';b.onclick=()=>{try{m118More(0)}catch(e){}profFlush();profScreen('','create')};el.appendChild(b);const s2=document.createElement('button');s2.className='pfchip';s2.innerHTML='🔓 SIGN IN TO A PROFILE';s2.onclick=()=>{try{m118More(0)}catch(e){}profFlush();profScreen()};el.appendChild(s2);return}b.innerHTML=`👤 ${esc(PROF.name||'Player')} · SWITCH PLAYER`;b.onclick=async()=>{if(await ask('Switch player? Your progress is saved first.','Switch','Cancel'))profLogout()};el.appendChild(b)}
 /* a "switch player" button in MORE and on the hub */
-const histReplayBtn125=typeof histReplayBtn=='function'?histReplayBtn:null;histReplayBtn=function(el){if(histReplayBtn125)histReplayBtn125(el);if(PROF.id)profChip(el)};
-setInterval(()=>{const h=$('#hub');if(h&&PROF.id&&!h.querySelector('.pfchip')){const w=document.createElement('div');w.className='pfhub';profChip(w);h.appendChild(w)}},500);
+const histReplayBtn125=typeof histReplayBtn=='function'?histReplayBtn:null;histReplayBtn=function(el){if(histReplayBtn125)histReplayBtn125(el);if(PROF.id||PROF.guest)profChip(el)};
+setInterval(()=>{const h=$('#hub');if(h&&(PROF.id||PROF.guest)&&!h.querySelector('.pfchip')){const w=document.createElement('div');w.className='pfhub';profChip(w);h.appendChild(w)}},500);
 profBoot();
 (function(){const st=document.createElement('style');st.textContent=`
 #profscr{position:fixed;inset:0;z-index:100500;background:radial-gradient(ellipse at 50% 30%,#22155e,#05030d 72%);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;color:#fff;font-family:Rajdhani,system-ui,sans-serif}
@@ -10811,7 +10814,154 @@ profBoot();
 .pflist{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:8px}.pfc{display:flex;flex-direction:column;align-items:center;gap:6px;width:118px;padding:12px 8px;border-radius:16px;background:#140e32;border:1px solid #5a4cc0}.pfc i{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:400 30px Bungee,Impact,sans-serif;font-style:normal;color:#fff;box-shadow:0 0 16px #0008}.pfc b{font:700 16px Rajdhani,sans-serif;word-break:break-word}
 .pfnew i{background:#22184e;border:2px dashed #8a7cff;color:#bfb4ff}.pfbox input[type=password],.pfbox input:not([type]){width:min(320px,90%);font:600 18px Rajdhani,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid #6a5cff;background:#0c0824;color:#fff}
 .pferr{color:#ff9a9a;min-height:1.2em;margin:0;font-weight:700}.pfmsg{color:#ffe066;margin:0}.pfbb{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.pfbb button{font:15px Bungee,Impact,sans-serif;padding:10px 16px}.pfck{display:flex;gap:8px;align-items:center;color:#cfe;font-weight:600}
-.pfchip{font:13px Bungee,Impact,sans-serif;padding:8px 12px}.pfhub{position:absolute;left:12px;top:max(12px,env(safe-area-inset-top));z-index:3}
+.pftop{margin-top:4px}.pftop button{font:16px Bungee,Impact,sans-serif;padding:12px 18px}.pfchip{font:13px Bungee,Impact,sans-serif;padding:8px 12px}.pfhub{position:absolute;left:12px;top:max(12px,env(safe-area-inset-top));z-index:3}
+`;document.head.appendChild(st)})();
+// ===== m126: returning players (who already watched the intro before) get the Doku storyline even if they skip the replayed intro =====
+{const cma0=crMenuAfter;crMenuAfter=function(){const had=S.introSeen;if(!had&&((S.introW|0)>=2||(S.plays|0)>=3)){S.introSeen=1;try{return cma0.apply(this,arguments)}finally{S.introSeen=had}}return cma0.apply(this,arguments)}}
+// ===== m127: THE TWO MONSTERS UNITE — the free-gift trap (guaranteed; accepting locks Doku's slot), the "SEE YOU SOON." cinematic,
+// the cursed mouse pointer, the second monster (ORREN) guarding the first in battle 2 (with the journey into its hardened heart),
+// and ORREN joining Doku and the creature in the final battle. =====
+/* ---------- the second monster as a real fighter ---------- */
+const ORREN=()=>({id:'orren',n:S.orrenName?'ORREN':'???',t:'the hollow-hearted',c:'#ff3050',mon2:1,hp:340,atk:16,
+ sp:crMonD(2).sp.slice(0,2).map((m,i)=>Object.assign({},m,{n:['Hollow Grasp','Grief Spikes'][i],col:'#ff3050'})),ul:Object.assign({},crMonD(2).ul,{n:'SEE YOU SOON',col:'#ff0030'}),tag:'???'});
+function orrDraw(f){const st=f.st||(f.st={aura:.7,eyes:1,mouth:0,claw:0,lean:0,y:0,flash:0,dark:0,glitch:0,q:0,gone:0});st.eyes=.7+.3*Math.sin(T*2.3);st.aura=.6+.2*Math.sin(T*1.7)+(f.shield?.5:0);
+ X.save();X.globalAlpha=Math.max(0,Math.min(1,f.al==null?1:f.al))*(f.fl>0&&(T*30|0)%2?.5:1);const s=.4*(f.sc||1);try{nbDrawMon(X,f.x+(f.ox||0),f.y+(f.oy||0),s,T,st)}catch(e){}
+ if(f.shield){X.globalCompositeOperation='lighter';const r=150*(f.sc||1),cx=f.x+(f.ox||0),cy=f.y+(f.oy||0)-120*(f.sc||1);const g=X.createRadialGradient(cx,cy,r*.5,cx,cy,r);g.addColorStop(0,'rgba(255,40,80,0)');g.addColorStop(.85,`rgba(255,60,90,${.35*f.shield})`);g.addColorStop(1,'rgba(255,0,40,0)');X.fillStyle=g;X.beginPath();X.arc(cx,cy,r,0,7);X.fill()}
+ X.restore()}
+{const dF127=dF;dF=function(f){if(f&&f.d&&f.d.id=='orren'){orrDraw(f);return}return dF127(f)}}
+var GD={on:0};
+function gdSpawn(guards,x,y){const g=mk(ORREN(),1);g.dir=-1;g.x=x;g.y=y;g.hx=x;g.al=1;GD={on:1,f:g,guards,turn:0,heartAt:null};if(!fs.includes(g))fs.push(g);return g}
+function gdAlive(){return GD.on&&GD.f&&GD.f.hp>0&&!GD.f.down}
+const PSIDE=a=>a&&(a===P||(typeof CR!='undefined'&&CR.sam&&a===CR.sam));
+/* ORREN jumps in front of the creature: block, deflect, intercept, absorb */
+async function gdJump(t){const g=GD.f,x0=g.x,tx=t.x-120;try{SFX.whoop()}catch(e){}await anim(260,p=>{g.x=x0+(tx-x0)*p;g.oy=-60*Math.sin(p*3.14)});g.oy=0;return x0}
+async function gdBack(x0){const g=GD.f;await anim(380,p=>{g.x=g.x+(x0-g.x)*p});g.x=x0;g.shield=0}
+{const doAct127=doAct;doAct=async function(a,t,c){
+ if(gdAlive()&&!GD.busy&&PSIDE(a)&&GD.guards.includes(t)&&c&&c.t&&c.t!='ch'&&c.t!='tf'){const g=GD.f,kind=c.t=='ul'?'intercept':(c.t=='sp'?'deflect':'block'),ch={intercept:.7,deflect:.45,block:.3}[kind];
+  if(R()<ch){GD.busy=1;try{const x0=await gdJump(t);g.shield=1;ban(kind=='intercept'?'INTERCEPTED':kind=='deflect'?'DEFLECTED':'BLOCKED',900,'#ff4060');
+    if(kind=='deflect'){try{SFX.zap()}catch(e){}sp(g.x,g.y-140,24,'#ff4060',7,1);const dm=Math.round(a.max*.06);a.hp=Math.max(1,a.hp-dm);txt('-'+dm+' REFLECTED',a.x,a.y-170,'#ff8090');a.fl=.4;shake(10);await sleep(700);await gdBack(x0);return 'ok'}
+    const hp0=g.hp,blk=g.blk;g.blk=1;const r=await doAct127(a,g,c);g.blk=blk;txt('ABSORBED '+Math.max(0,hp0-g.hp),g.x,g.y-260,'#ffb0c0');await sleep(300);await gdBack(x0);await gdCheck();return r}finally{GD.busy=0}}
+  else{setTimeout(()=>{if(GD.f){GD.f.st&&(GD.f.st.lean=.3);setTimeout(()=>{if(GD.f&&GD.f.st)GD.f.st.lean=0},500)}},200)}}
+ const r=await doAct127.apply(this,arguments);
+ // coordinated attacks: when a guarded monster strikes, ORREN often strikes right after
+ if(gdAlive()&&!GD.busy&&GD.guards.includes(a)&&PSIDE(t)&&t.hp>0){GD.turn++;GD.busy=1;try{if(GD.trio&&GD.turn%4==0&&GD.guards.every(x=>x.hp>0))await gdTrio(t);else if(R()<.3){ban('COORDINATED ATTACK',900,'#ff4060');await sleep(250);const m=GD.f.en>=45&&R()<.5?GD.f.d.sp[1]:null;await doAct127(GD.f,t,m?{t:'sp',m}:{t:'atk'})}}finally{GD.busy=0}}
+ return r}}
+async function gdCheck(){const g=GD.f;if(!g)return;if(GD.heartAt!=null&&!GD.hearted&&g.hp/g.max<GD.heartAt){GD.hearted=1;await orrHeart()}
+ if(g.hp<=0&&!g.down){g.down=1;g.hp=0;ban(S.orrenName?'ORREN’S SHELL CRACKS':'THE SHELL CRACKS',1600,'#ff4060');try{SFX.crk&&SFX.crk();crGlitchSfx(.5)}catch(e){}await anim(900,p=>{g.al=1-p*.85;g.oy=p*10});await crSay(S.orrenName?'ORREN':'???','…not yet.',1500,{col:'#ff4060'});await anim(500,p=>{g.al=.15*(1-p)});fs=fs.filter(f=>f!==g);GD.on=0}}
+async function gdTrio(t){ban('TRINITY OF ROT<br><small>DOKU · THE CREATURE · ORREN</small>',1800,'#ff2050');shake(20);try{SFX.roar()}catch(e){}await sleep(600);for(const f of[...GD.guards,GD.f])if(f.hp>0&&t.hp>0){await doAct(f,t,{t:'atk'})}}
+/* ---------- battle 2: ORREN guards the creature ---------- */
+{const crFight127=crFight;crFight=async function(n){const r=await crFight127.apply(this,arguments);if(n==2&&E){busy=true;ui();const g=gdSpawn([E],W+120,E.y-6);GD.heartAt=.55;g.hx=E.x+150;
+  try{nbSfx('hit')}catch(e){}await anim(1300,p=>{g.x=W+120-(W+120-g.hx)*p});g.hx=g.x;await crZoom(g,1.7,600);await crSay(S.orrenName?'ORREN':'???','You will not touch it.',2000,{col:'#ff4060'});await crSay(S.orrenName?'ORREN':'???','The plan is almost ready.',1900,{col:'#ff4060'});await crUnzoom(500);
+  ban('IT HAS A GUARDIAN',1800,'#ff4060');busy=false;ui();log('Your turn — the second monster will protect the creature.')}return r}}
+{const crFightEnd127=crFightEnd;crFightEnd=async function(win){if(CR.fight==2&&win&&!GD.hearted&&GD.on){GD.hearted=1;await orrHeart()}if(GD.on){const g=GD.f;await anim(700,p=>{if(g)g.al=1-p});fs=fs.filter(f=>f!==g);GD={on:0}}return crFightEnd127.apply(this,arguments)}}
+{const crPick127=crPick;crPick=async function(c){const r=await crPick127.apply(this,arguments);try{if(GD.on&&!GD.hearted&&CR.fight==2&&E&&E.hp>0&&E.hp/E.max<.5){GD.hearted=1;busy=true;ui();await orrHeart();busy=false;ui()}}catch(e){}return r}}
+/* ---------- battle 3: ORREN joins Doku and the creature ---------- */
+{const crPhaseCine127=crPhaseCine;crPhaseCine=async function(ph){const r=await crPhaseCine127.apply(this,arguments);if(ph==3&&!GD.on){busy=true;ui();await gdArrival();busy=false;ui()}return r}}
+{const crLayout127=crLayout;crLayout=function(){const r=crLayout127.apply(this,arguments);if(GD.on&&GD.f&&GD.f.hp>0&&!fs.includes(GD.f))fs.push(GD.f);return r}}
+async function gdArrival(){const g=gdSpawn([CR.mon,CR.dkf].filter(Boolean),-160,412);g.dir=1;GD.trio=1;const o={d:0};const rm=addFx(()=>{X.fillStyle=`rgba(0,0,0,${.55*o.d})`;X.fillRect(-200,-200,W+400,H+400)});
+ try{crDrone(true,3);nbSfx('roar')}catch(e){}await anim(800,p=>o.d=p);await anim(1400,p=>{g.x=-160+(560+160)*p;g.oy=-40*Math.sin(p*3.14)});g.dir=-1;g.x=560;
+ const dk=CR.dkf;if(dk&&dk.hp>0){await crZoom(dk,1.9,700);await crSay('DOKU','You wanted all of us? Then here we are.',2400,{col:'#9d3'});await crUnzoom(500)}
+ await crZoom(g,1.7,600);await crSay(S.orrenName?'ORREN':'???','Together. Exactly as we planned.',2200,{col:'#ff4060'});await crUnzoom(500);
+ ban('DOKU · THE CREATURE · '+(S.orrenName?'ORREN':'???')+'<br><small>FINAL PHASE</small>',2600,'#ff2050');shake(25);await anim(600,p=>o.d=1-p);rm();g.x=600;g.hx=600;GD.heartAt=null;try{crLayout()}catch(e){}log('All three are fighting together — ORREN guards the others.')}
+/* ---------- the journey into ORREN's heart (battle 2) ---------- */
+function orrMusic(){try{ac();const ctx=AC;if(!ctx)return null;const out=ctx.createGain();out.gain.value=.0;out.connect(ctx.destination);out.gain.linearRampToValueAtTime(.12,ctx.currentTime+2);
+  const N=[57,60,64,62,60,57,55,57,53,57,60,59,57,52,53,55];let i=0,stop=0;const tick=()=>{if(stop)return;const f=440*Math.pow(2,(N[i%N.length]-69)/12),t=ctx.currentTime;[1,2].forEach((m,k)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=k?'triangle':'sine';o.frequency.value=f*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(k?.05:.22,t+.04);g.gain.exponentialRampToValueAtTime(.001,t+2.2);o.connect(g);g.connect(out);o.start(t);o.stop(t+2.3)});i++;setTimeout(tick,i%4==0?1100:700)};tick();
+  return{stop:()=>{stop=1;try{out.gain.linearRampToValueAtTime(0,ctx.currentTime+1.5)}catch(e){}}}}catch(e){return null}}
+async function orrHeart(){const d=document.createElement('div');d.id='orrh';d.innerHTML='<canvas></canvas><div class="ohc"></div><button class="ohs">Skip ⏭</button>';document.body.appendChild(d);const cv=d.querySelector('canvas'),g=cv.getContext('2d'),cap=d.querySelector('.ohc');let skip=0;d.querySelector('.ohs').onclick=()=>skip=1;
+ const dp=Math.min(devicePixelRatio||1,1.5);cv.width=innerWidth*dp;cv.height=innerHeight*dp;const w=cv.width,h=cv.height,u=Math.min(w,h);const Sx={sc:0,t:0,warm:1,fade:0,dark:0,crack:0,shell:0,momA:1,soul:0,zoom:0,rain:0,beat:1};let run=1;const mus=orrMusic();
+ const flies=[...Array(40)].map(()=>({x:Math.random()*w,y:Math.random()*h*.8,p:Math.random()*6}));const cracks=[...Array(14)].map(()=>{const a=Math.random()*6.283;return[a,(Math.random()-.5)*.6,.5+Math.random()*.5]});
+ const heart=(cx,cy,r)=>{g.beginPath();g.moveTo(cx,cy+r*.95);g.bezierCurveTo(cx-r*1.4,cy+r*.1,cx-r*.9,cy-r*1.1,cx,cy-r*.35);g.bezierCurveTo(cx+r*.9,cy-r*1.1,cx+r*1.4,cy+r*.1,cx,cy+r*.95);g.closePath()};
+ const loop=()=>{if(!run)return;Sx.t+=1/60;const t=Sx.t;g.setTransform(1,0,0,1,0,0);
+  if(Sx.sc==0||Sx.sc==3){// inside the heart
+   g.fillStyle='#050003';g.fillRect(0,0,w,h);const r=u*(.22+.02*Math.sin(t*6)*Sx.beat)*(1+Sx.zoom*4);const cx=w/2,cy=h/2;const col=Sx.dark;g.shadowColor=`rgba(255,40,70,${.8-.5*Sx.dark})`;g.shadowBlur=r*.35;const gr=g.createRadialGradient(cx,cy-r*.2,r*.1,cx,cy,r*1.2);gr.addColorStop(0,`rgb(${220-200*col|0},${40-35*col|0},${60-50*col|0})`);gr.addColorStop(1,`rgb(${90-85*col|0},${10-8*col|0},${20-18*col|0})`);g.fillStyle=gr;heart(cx,cy,r);g.fill();g.shadowBlur=0;
+   if(Sx.crack>0){g.strokeStyle=`rgba(0,0,0,.85)`;g.lineWidth=Math.max(1.5,r*.012);for(const [a,b,l] of cracks.slice(0,Math.ceil(cracks.length*Sx.crack))){let x=cx,y=cy,aa=a;g.beginPath();g.moveTo(x,y);for(let k=0;k<6;k++){aa+=b+(Math.sin(k*7+a)*.4);x+=Math.cos(aa)*r*.16*l;y+=Math.sin(aa)*r*.16*l;g.lineTo(x,y)}g.stroke()}}
+   if(Sx.shell>0){g.save();heart(cx,cy,r*1.06);g.clip();for(let i=0;i<60*Sx.shell;i++){const a=i*2.399,rr=r*(.3+((i*37)%70)/100);const x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr*.95;g.fillStyle=`rgba(${30+(i%3)*8},${24+(i%4)*5},${28},${.95})`;g.beginPath();g.moveTo(x,y-r*.09);g.lineTo(x+r*.1,y);g.lineTo(x+r*.03,y+r*.1);g.lineTo(x-r*.09,y+r*.04);g.closePath();g.fill();g.strokeStyle='#000';g.stroke()}g.restore()}
+   if(Sx.dark>.3){for(let i=0;i<50;i++){const a=i/50*6.283+t*.5,rr=r*(1.3+.25*Math.sin(t*2+i));g.fillStyle=`rgba(60,0,30,${.35*Sx.dark})`;g.beginPath();g.arc(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr*.8,r*.06,0,7);g.fill()}}
+  }else{// memories
+   const warm=Sx.warm;const sky=g.createLinearGradient(0,0,0,h);sky.addColorStop(0,`rgb(${40+120*warm|0},${30+70*warm|0},${70-20*warm|0})`);sky.addColorStop(1,`rgb(${20+60*warm|0},${15+40*warm|0},${30|0})`);g.fillStyle=sky;g.fillRect(0,0,w,h);
+   g.fillStyle=`rgba(10,20,10,.9)`;g.beginPath();g.moveTo(0,h*.78);for(let x=0;x<=w;x+=w/12)g.lineTo(x,h*.78-Math.sin(x/w*7)*h*.03);g.lineTo(w,h);g.lineTo(0,h);g.fill();
+   for(const f of flies){f.p+=.03;g.fillStyle=`rgba(255,230,140,${(.3+.5*Math.sin(f.p))*warm})`;g.beginPath();g.arc(f.x+Math.sin(f.p)*10,f.y+Math.cos(f.p*.7)*8,u*.004,0,7);g.fill()}
+   if(Sx.rain>0){g.strokeStyle=`rgba(160,170,200,${.35*Sx.rain})`;g.lineWidth=1;for(let i=0;i<160;i++){const x=(i*73+t*600)%w,y=(i*131+t*1400)%h;g.beginPath();g.moveTo(x,y);g.lineTo(x-4,y+18);g.stroke()}}
+   // mother (tall, gentle light) and child (small) — soft silhouettes of the same horned family
+   const fig=(x,s,a,glow)=>{g.save();g.globalAlpha=a;if(glow){const gg=g.createRadialGradient(x,h*.78-s*120,0,x,h*.78-s*120,s*190);gg.addColorStop(0,`rgba(255,200,170,${.45*glow})`);gg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gg;g.fillRect(x-s*200,h*.78-s*320,s*400,s*400)}g.fillStyle='#120a10';g.beginPath();g.ellipse(x,h*.78-s*70,s*38,s*75,0,0,7);g.fill();g.beginPath();g.arc(x,h*.78-s*160,s*26,0,7);g.fill();g.beginPath();g.moveTo(x-s*18,h*.78-s*178);g.lineTo(x-s*30,h*.78-s*214);g.lineTo(x-s*8,h*.78-s*184);g.moveTo(x+s*18,h*.78-s*178);g.lineTo(x+s*30,h*.78-s*214);g.lineTo(x+s*8,h*.78-s*184);g.fill();
+    g.fillStyle=`rgba(255,${glow?210:60},${glow?160:80},.9)`;g.beginPath();g.arc(x-s*9,h*.78-s*162,s*3.5,0,7);g.arc(x+s*9,h*.78-s*162,s*3.5,0,7);g.fill();g.restore()};
+   const sm=u/520;fig(w*.46,1.25*sm,Sx.momA,Sx.momA*warm);fig(w*.56,.62*sm,1,0);
+   if(Sx.soul>0){for(let i=0;i<30;i++){const k=(i/30+t*.15)%1;g.fillStyle=`rgba(255,220,190,${(1-k)*Sx.soul*.8})`;g.beginPath();g.arc(w*.46+Math.sin(i*3+t)*u*.05,h*.6-k*h*.6,u*.006,0,7);g.fill()}}
+   if(Sx.fade>0){const v=g.createRadialGradient(w/2,h/2,u*.1*(1-Sx.fade),w/2,h/2,u*.9);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,`rgba(0,0,0,${Sx.fade})`);g.fillStyle=v;g.fillRect(0,0,w,h)}}
+  requestAnimationFrame(loop)};requestAnimationFrame(loop);
+ const W_=ms=>new Promise((res,rej)=>{const t0=performance.now();const c=()=>{if(skip)return rej('skip');if(performance.now()-t0>=ms)return res();setTimeout(c,40)};c()});
+ const tw=(k,to,ms)=>{const fr=Sx[k],t0=performance.now();return new Promise(r=>{const f=()=>{const p=Math.min(1,(performance.now()-t0)/ms);Sx[k]=fr+(to-fr)*p;if(p<1&&run)requestAnimationFrame(f);else r()};f()})};
+ const say=async(txt,ms)=>{cap.classList.remove('on');await W_(250);cap.textContent=txt;cap.classList.add('on');await W_(ms)};
+ try{await say('Inside its heart…',2200);await tw('zoom',1,1400);Sx.sc=1;Sx.zoom=0;
+  await say('Long ago, it was small. And it was not alone.',3000);await say('Its mother sang to it under the fireflies.',3000);await say('She was the only light it ever needed.',2800);
+  Sx.rain=0;await Promise.all([tw('warm',.35,2600),say('Then the light in her began to fade.',2800)]);Sx.rain=1;await say('It stayed beside her through every storm.',2800);
+  await Promise.all([tw('soul',1,1500),tw('momA',0,3200),say('And one night… she was gone.',3400)]);await say('It waited for her to come back. She never did.',3000);
+  await Promise.all([tw('fade',1,2400),say('The memories grew quiet. Then dark.',2600)]);Sx.sc=3;Sx.dark=0;Sx.zoom=0;
+  await Promise.all([tw('dark',.72,3600),say('Its heart turned cold to stop the pain.',3600)]);await Promise.all([tw('crack',1,2600),say('Grief cracked it, again and again…',2600)]);
+  await Promise.all([tw('shell',1,3000),say('…until a shell grew around it, and nothing could get in.',3200)]);S.orrenName=1;save();await say('Its name is ORREN. It believes the plan can bring her back.',3400);
+ }catch(e){}
+ run=0;if(mus)mus.stop();d.classList.add('out');await sleep(600);d.remove();if(GD.f){GD.f.d.n='ORREN';GD.f.n='ORREN'}}
+/* ---------- the free-gift trap ---------- */
+function m127Gift(){return S.corr&&S.corr.giftAcc}
+mon2Maybe=function(){if(!mon2Can()||m127Gift())return;const s=S.mon2||{},now=Date.now();if(!s.offer){if((window.M2DC=(window.M2DC||0)+1)<2)return;return mon2Start()}if(s.last&&now-s.last<6*60*1000)return;if(Math.random()>.25)return;mon2Start()};
+{const mon2Start127=mon2Start;mon2Start=function(){S.mon2=S.mon2||{};S.mon2.offer=(S.mon2.offer||0)+1;const r=mon2Start127.apply(this,arguments);try{const d=$('#mon2'),b=d&&d.querySelector('.m2bait');if(b){b.innerHTML='<i class="m2gift"></i><b>A GIFT… FOR YOU</b><small>it shimmers. take it.</small>';b.onclick=e=>{e.stopPropagation();m127Accept()}}}catch(e){}return r}}
+async function m127Accept(){if(m127Gift())return;S.corr=S.corr||{v:1};S.corr.giftAcc=1;S.dkLock=1;save();try{if(MON2&&MON2.M){MON2.M.run=0;MON2.d.remove();MON2=null}}catch(e){}try{crDrone(false)}catch(e){}await m127Unite()}
+/* ---------- "SEE YOU SOON." — both monsters, the shockwave, dizzy fighters ---------- */
+async function m127Unite(replay){try{if(!$('#grid'))menu()}catch(e){}await sleep(200);const d=document.createElement('div');d.id='m127u';d.innerHTML='<canvas></canvas><div class="m127w">SEE YOU SOON.</div>';document.body.appendChild(d);const cv=d.querySelector('canvas'),g=cv.getContext('2d');const dp=Math.min(devicePixelRatio||1,1.5);cv.width=innerWidth*dp;cv.height=innerHeight*dp;const w=cv.width,h=cv.height,u=Math.min(w,h);
+ const st={aura:.9,eyes:1,mouth:.6,claw:.3,lean:0,y:0,flash:0,dark:0,glitch:0,q:0,gone:0};const M={l:-.4,r:1.4,dark:0,t:0,run:1,gone:0,ring:-1};
+ const app=$('#app');const loop=()=>{if(!M.run)return;M.t+=1/60;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);g.fillStyle=`rgba(0,0,0,${.75*M.dark})`;g.fillRect(0,0,w,h);
+  const s=u/620;g.save();g.globalAlpha=1-M.gone;try{nbDrawMon(g,w*M.l,h*1.04,s*1.05,M.t,st)}catch(e){}g.restore();
+  g.save();g.globalAlpha=1-M.gone;g.translate(w*M.r,h*1.04);g.scale(-s*1.25,s*1.25);try{crBody(g,{t:M.t,k:3,face:.9,smile:1.2,mouth:.2,rate:1.6,lean:0})}catch(e){}g.restore();
+  if(M.ring>=0){M.ring+=1/60;const r=M.ring*u*1.6;g.strokeStyle=`rgba(255,20,40,${Math.max(0,1-M.ring)})`;g.lineWidth=u*.03*(1-Math.min(1,M.ring));g.beginPath();g.arc(w/2,h/2,r,0,7);g.stroke()}
+  requestAnimationFrame(loop)};requestAnimationFrame(loop);
+ try{crDrone(true,3);nbSfx('hit')}catch(e){}if(app)app.classList.add('m127dist');await anim(1600,p=>{M.l=-.4+.62*p;M.r=1.4-.62*p;M.dark=p*.8});await sleep(900);
+ // both voices at once
+ try{ac();const ctx=AC;if(ctx&&ctx.createOscillator){const t=ctx.currentTime;[55,55.5,82].forEach((f,i)=>{const o=ctx.createOscillator(),gg=ctx.createGain(),fl=ctx.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*.8,t+2.2);fl.type='lowpass';fl.frequency.value=420;gg.gain.setValueAtTime(0,t);gg.gain.linearRampToValueAtTime(.18,t+.1);gg.gain.linearRampToValueAtTime(0,t+2.4);o.connect(fl);fl.connect(gg);gg.connect(ctx.destination);o.start(t);o.stop(t+2.5)})}}catch(e){}
+ try{if('speechSynthesis' in window){const v=new SpeechSynthesisUtterance('See you soon.');v.pitch=.05;v.rate=.55;v.volume=1;speechSynthesis.speak(v)}}catch(e){}
+ const wd=d.querySelector('.m127w');wd.classList.add('go');await sleep(1700);
+ // the shockwave makes every fighter dizzy
+ M.ring=0;try{SFX.boom();crGlitchSfx(.9)}catch(e){}document.body.animate([{transform:'translate(0,0)'},{transform:'translate(-16px,10px)'},{transform:'translate(14px,-9px)'},{transform:'translate(-8px,6px)'},{transform:'translate(0,0)'}],{duration:500,iterations:3});
+ document.querySelectorAll('#grid .card').forEach((c,i)=>{c.style.animationDelay=(Math.random()*.4)+'s';c.classList.add('m127dz')});await sleep(2600);
+ wd.classList.add('out');await anim(1200,p=>{M.gone=p;M.dark=.8*(1-p)});try{crDrone(false)}catch(e){}if(app)app.classList.remove('m127dist');
+ document.querySelectorAll('#grid .card.m127dz').forEach(c=>{c.classList.remove('m127dz');c.classList.add('m127rc')});await sleep(1600);document.querySelectorAll('.m127rc').forEach(c=>c.classList.remove('m127rc'));M.run=0;d.remove();try{menu()}catch(e){}}
+/* Doku's slot stays locked and corrupted after the gift is taken (until he escapes for good) */
+{const menu127=menu;menu=function(){const r=menu127.apply(this,arguments);try{if(S.dkLock&&!S.dkGone){const g=$('#grid');const c=g&&[...g.querySelectorAll('.card')].find(c=>!c.classList.contains('crslot')&&/^Doku/.test(c.textContent.trim()));if(c){const e=c.cloneNode(true);e.classList.add('m127lock');e.insertAdjacentHTML('beforeend','<div class="m127ch">⛓ LOCKED</div>');e.onclick=ev=>{ev.stopPropagation();try{crGlitchSfx(.4)}catch(x){}toast('Doku’s slot is locked. Something took him the moment you accepted the gift.')};c.replaceWith(e)}}}catch(e){console.error(e)}return r}}
+/* ---------- the cursed mouse pointer (desktop) / cursed touch (phones) on the original monster's profile ---------- */
+let M127C=0;
+document.addEventListener('pointerover',e=>{const sl=e.target&&e.target.closest&&e.target.closest('.crslot');if(!sl||M127C||$('#m127c'))return;if(e.pointerType=='mouse'){M127C=1;m127Curse(sl,e.clientX,e.clientY,0)}},true);
+document.addEventListener('pointerdown',e=>{const sl=e.target&&e.target.closest&&e.target.closest('.crslot');if(!sl||M127C||e.pointerType=='mouse')return;M127C=1;e.preventDefault();e.stopImmediatePropagation();m127Curse(sl,e.clientX,e.clientY,1)},true);
+async function m127Curse(sl,x0,y0,touch){const d=document.createElement('div');d.id='m127c';d.innerHTML='<canvas></canvas><div class="m127cur"></div><button class="m127x">✕ EXIT (Esc)</button>';document.body.appendChild(d);const cv=d.querySelector('canvas'),g=cv.getContext('2d'),cur=d.querySelector('.m127cur');const dp=Math.min(devicePixelRatio||1,1.5);cv.width=innerWidth*dp;cv.height=innerHeight*dp;
+ let mx=x0,my=y0,lock=0,done=0,run=1;const r=sl.getBoundingClientRect();const H0={ext:0,hit:0,t:0,dist:0};if(touch)cur.classList.add('touch');
+ const mv=e=>{if(!lock){mx=e.clientX;my=e.clientY}};d.addEventListener('pointermove',mv);const quit=()=>{if(done)return;done=1;run=0;removeEventListener('keydown',kd,true);d.remove();M127C=2};const kd=e=>{if(e.key=='Escape'){e.preventDefault();quit()}};addEventListener('keydown',kd,true);d.querySelector('.m127x').onclick=ev=>{ev.stopPropagation();quit()};
+ const loop=()=>{if(!run)return;H0.t+=1/60;g.setTransform(dp,0,0,dp,0,0);g.clearRect(0,0,innerWidth,innerHeight);cur.style.left=mx+'px';cur.style.top=my+'px';
+  // the creature leans its head out of its card toward the pointer
+  const cx=r.left+r.width/2,cy=r.top+r.height*.55;const hx=cx+(mx-cx)*.85*H0.ext,hy=cy+(my-cy-40)*.85*H0.ext;g.save();g.translate(hx,hy+120*(H0.ext>0?1:0));const sc=.28+.15*H0.ext;g.scale(-sc,sc);try{crBody(g,{t:H0.t,k:3,face:1,smile:1.3,mouth:H0.hit?0:.1,rate:1.6,lean:.2})}catch(e){}g.restore();
+  if(H0.dist>0){g.strokeStyle=`rgba(255,20,40,${H0.dist})`;g.lineWidth=6;g.beginPath();g.arc(mx,my,(1-H0.dist)*240+20,0,7);g.stroke()}
+  requestAnimationFrame(loop)};requestAnimationFrame(loop);
+ try{crCreak&&crCreak()}catch(e){}await anim(1600,p=>H0.ext=p*.75);if(done)return;await anim(260,p=>H0.ext=.75+p*.3);
+ // chin strike: snap, distortion, red shockwave, the pointer locks
+ lock=1;H0.hit=1;try{tone(140,.08,'square',.2);tone(2400,.05,'square',.08);crGlitchSfx(.8)}catch(e){}cur.classList.add('locked');document.body.animate([{filter:'none'},{filter:'contrast(1.6) hue-rotate(-30deg)'},{filter:'none'}],{duration:400});anim(700,p=>H0.dist=1-p);shake(14);
+ await sleep(1600);if(done)return;cur.classList.add('press');try{tone(90,.12,'sawtooth',.15)}catch(e){}await sleep(450);if(done)return;
+ quit();M127C=2;try{sl.click()}catch(e){}}
+(function(){const st=document.createElement('style');st.textContent=`
+#orrh{position:fixed;inset:0;z-index:100450;background:#000;transition:opacity .6s}#orrh.out{opacity:0}#orrh canvas{position:absolute;inset:0;width:100%;height:100%}#orrh .ohs{position:absolute;right:12px;bottom:12px;z-index:2}
+#orrh .ohc{position:absolute;left:0;right:0;bottom:9vh;text-align:center;font:600 clamp(16px,2.6vw,26px) Georgia,serif;font-style:italic;color:#f4e6dc;text-shadow:0 2px 10px #000;opacity:0;transition:opacity .6s;padding:0 6vw}#orrh .ohc.on{opacity:1}
+#mon2 .m2gift{display:block;width:44px;height:40px;background:linear-gradient(135deg,#2a0a30,#7a1050 50%,#200818);border:2px solid #ffd06a;border-radius:6px;position:relative;box-shadow:0 0 22px #ff3a8a,inset 0 0 12px #000}
+#mon2 .m2gift:before{content:'';position:absolute;left:50%;top:-2px;bottom:-2px;width:8px;transform:translateX(-50%);background:linear-gradient(#ffe7a0,#d49a20)}#mon2 .m2gift:after{content:'✦';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;text-shadow:0 0 10px #f6a;animation:m2tw 1s infinite}
+@keyframes m2tw{50%{opacity:.3;transform:scale(1.4)}}#mon2 .m2bait{background:linear-gradient(#3a0a3a,#140414)!important;color:#ffd9ef!important;border-color:#ffb3e0!important;box-shadow:0 0 30px #ff3a9a,0 8px 20px #000a!important}
+#m127u{position:fixed;inset:0;z-index:100350;pointer-events:none}#m127u canvas{position:absolute;inset:0;width:100%;height:100%}
+.m127w{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 clamp(30px,10vw,170px) Impact,system-ui,sans-serif;color:#000;-webkit-text-stroke:2px #3a0008;text-shadow:0 0 30px #ff0020,0 0 80px #ff0020;transform:scale(.2);opacity:0;white-space:nowrap}
+.m127w.go{animation:m127g 1.8s cubic-bezier(.2,.8,.3,1) forwards,m127p .5s 1.8s infinite alternate}.m127w.out{transition:opacity 1s;opacity:0!important}
+@keyframes m127g{0%{transform:scale(.2);opacity:0}30%{opacity:1}100%{transform:scale(1.28);opacity:1}}@keyframes m127p{0%{text-shadow:0 0 30px #ff0020,0 0 80px #ff0020}100%{text-shadow:0 0 60px #ff2040,0 0 160px #ff0020}}
+#app.m127dist{filter:saturate(.4) contrast(1.3) hue-rotate(-20deg) blur(.6px);transition:filter 1.2s}
+.card.m127dz{animation:m127dz 1.1s ease-in-out infinite;filter:blur(1px)}.card.m127dz:after{content:'💫';position:absolute;top:-10px;right:-6px;font-size:18px;animation:m127st 1s linear infinite}.card.m127rc{animation:m127rc 1.4s ease-out}
+@keyframes m127dz{0%{transform:rotate(0) translate(0,0)}25%{transform:rotate(-9deg) translate(-6px,3px)}50%{transform:rotate(6deg) translate(5px,6px) scale(.94)}75%{transform:rotate(-4deg) translate(-3px,1px)}100%{transform:rotate(0)}}
+@keyframes m127st{to{transform:rotate(360deg)}}@keyframes m127rc{0%{transform:rotate(4deg) scale(.95)}60%{transform:rotate(-2deg)}100%{transform:none}}
+.card.m127lock{position:relative;background:#050005!important;border-color:#5a0010!important;box-shadow:0 0 18px #ff002266,inset 0 0 30px #3a0010;animation:crjit 1.4s infinite;filter:grayscale(.7) brightness(.55)}.m127ch{position:absolute;inset:auto 0 4px 0;text-align:center;font:900 11px Rajdhani,sans-serif;letter-spacing:.12em;color:#ff4050;text-shadow:0 0 6px #f00}
+#m127c{position:fixed;inset:0;z-index:100360;cursor:none}#m127c canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#m127c .m127x{position:absolute;right:12px;top:12px;z-index:3;cursor:pointer}
+.m127cur{position:absolute;width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:26px solid #0a0002;transform:translate(-50%,-10%) rotate(-28deg);filter:drop-shadow(0 0 2px #ff1030) drop-shadow(0 0 10px #ff1030);pointer-events:none}
+.m127cur:after{content:'';position:absolute;left:-26px;top:-12px;width:52px;height:52px;border-radius:50%;border:2px solid #ff1030;animation:m127pu .9s ease-out infinite}.m127cur.touch{border:0;width:34px;height:34px;border-radius:50%;background:radial-gradient(#ff3050,#300008);transform:translate(-50%,-50%)}.m127cur.touch:after{left:-11px;top:-11px}
+@keyframes m127pu{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.6);opacity:0}}.m127cur.locked{animation:m127sh .1s infinite}.m127cur.press{transform:translate(-50%,-10%) rotate(-28deg) scale(.8)}@keyframes m127sh{50%{margin-left:2px}}
 `;document.head.appendChild(st)})();
 const doAct2=doAct;doAct=async function(a,t,c){if(c&&c.t=='asc'){await ascend(a);ruleAfterAct(a);hud();return}const s0=t&&t.stun;const r=await doAct2(a,t,c);if(t&&t.stun&&!s0)t.trapBy=a;return r};
 

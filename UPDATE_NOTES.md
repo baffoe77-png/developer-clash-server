@@ -21,3 +21,15 @@ Known limits: no rivers in the world yet; speed only measured in a software rend
 - Phones held upright: menu screens fill the whole screen.
 - Player profiles with passwords: every player has their own save; developer access stays with the profile that unlocked it (checked by the server). Passwords are hashed.
 - Tests: tests/server_tests.py 36/36 · tests/profile_test.py (run with the developer key) 19/19.
+
+## Dec 17 night — The Two Monsters Unite
+- The second monster (ORREN) is guaranteed to offer its mysterious gift. Ignore it and Doku stays available; take it and Doku's slot locks with dark corruption, followed by the "SEE YOU SOON." cinematic (both monsters, shockwave, dizzy fighters).
+- Cursed pointer: hovering (or tapping on phones) the ??? profile makes the creature lean out, strike the pointer with its chin and click its own profile. Esc / ✕ EXIT always works. This never counts as taking the gift.
+- Battle 2: ORREN guards the creature — blocks, deflects, intercepts ultimates, absorbs damage and joins coordinated attacks. Partway through you travel inside ORREN's heart (its mother, its grief, the shell around its heart).
+- Final battle: ORREN joins Doku and the creature — arrival cinematic, coordinated attacks and the TRINITY OF ROT combo.
+- Everything is saved per player profile.
+
+## Dec 18 — Profiles are optional
+- The first screen has CREATE PROFILE and SKIP ▶ PLAY AS GUEST. Guests play everything right away.
+- Guests can create a profile later from MORE (👤 GUEST · CREATE PROFILE); their guest progress comes with them. They can also sign in to an existing profile from there.
+- A guest never sees a profile's save; password-protected profiles and separate saves still work as before.
