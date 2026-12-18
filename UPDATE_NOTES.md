@@ -33,3 +33,6 @@ Known limits: no rivers in the world yet; speed only measured in a software rend
 - The first screen has CREATE PROFILE and SKIP ▶ PLAY AS GUEST. Guests play everything right away.
 - Guests can create a profile later from MORE (👤 GUEST · CREATE PROFILE); their guest progress comes with them. They can also sign in to an existing profile from there.
 - A guest never sees a profile's save; password-protected profiles and separate saves still work as before.
+
+## Dec 18 — merged: The Pursuit of Doku (made in another chat)
+- The live pursuit screen (team travelling through the forest, countdown to Chapter 4 on Tuesday, Dec 22, 2026 at 5:00 PM EST) and the new running/leaping leg animation are merged into this version together with the guest/profile changes.
