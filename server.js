@@ -27,10 +27,33 @@ const locked=ip=>{const f=fails.get(ip);return f&&f.until>now()?Math.ceil((f.unt
 const failed=ip=>{const f=fails.get(ip)||{n:0,t:now()};if(now()-f.t>900e3){f.n=0;f.t=now()}f.n++;if(f.n>=5)f.until=now()+900e3;fails.set(ip,f)};
 const cookies=r=>Object.fromEntries((r.headers.cookie||'').split(';').map(c=>c.trim().split('=')).filter(a=>a[0]));
 const setCookie=(res,name,val,ms)=>{const c=`${name}=${val}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${Math.floor(ms/1000)}${SECURE?'; Secure':''}`;const p=res.getHeader('Set-Cookie')||[];res.setHeader('Set-Cookie',[].concat(p,c))};
-function session(r){const id=cookies(r).dcs;if(!id)return null;const s=db.sessions[sha(id)];if(!s||s.revoked||s.expiresAt<=now())return null;return{...s,key:sha(id)}}
-function device(r,res){let d=cookies(r).dcd;if(!d||!/^[A-Za-z0-9_-]{20,}$/.test(d)){d=crypto.randomBytes(24).toString('base64url');setCookie(res,'dcd',d,3650*86400e3)}const k=sha(d);db.devices[k]=db.devices[k]||{matches:0,freeUsed:false};return db.devices[k]}
+function session(r){const id=cookies(r).dcs;if(!id)return null;const s=db.sessions[sha(id)];if(!s||s.revoked||s.expiresAt<=now())return null;const pp=profOf(r);if((s.pid||null)!==(pp?pp.id:null))return null;return{...s,key:sha(id)}}
+/* ===== PLAYER PROFILES — each player has a password-protected profile; saves and developer access are kept per profile, on the server ===== */
+db.profiles=db.profiles||{};db.psess=db.psess||{};const PDIR=path.join(DATA,'profiles');fs.mkdirSync(PDIR,{recursive:true});
+const PSESS_MS=30*86400e3,pfails=new Map();
+const pwCheck=(pw,h)=>{try{const[,sl,x]=String(h).split('$'),y=crypto.scryptSync(String(pw),Buffer.from(sl,'hex'),32),z=Buffer.from(x,'hex');return z.length==y.length&&crypto.timingSafeEqual(y,z)}catch{return false}};
+const plocked=k=>{const f=pfails.get(k);return f&&f.until>now()?Math.ceil((f.until-now())/1000):0};const pfailed=k=>{const f=pfails.get(k)||{n:0,t:now()};if(now()-f.t>900e3){f.n=0;f.t=now()}f.n++;if(f.n>=8)f.until=now()+900e3;pfails.set(k,f)};
+function profOf(r){const t=cookies(r).dcp;if(!t||!/^[A-Za-z0-9_-]{20,}$/.test(t))return null;const s=db.psess[sha(t)];if(!s||s.exp<=now()||!db.profiles[s.pid])return null;return{id:s.pid,...db.profiles[s.pid]}}
+const pname=x=>String(x||'').replace(/[\u0000-\u001f<>"'`]/g,'').trim().slice(0,20);
+function pLogin(res,pid){const t=crypto.randomBytes(24).toString('base64url');db.psess[sha(t)]={pid,exp:now()+PSESS_MS};save();setCookie(res,'dcp',t,PSESS_MS)}
+async function profileApi(r,res,p,b,ip){if(!p.startsWith('/api/profile'))return false;const me=profOf(r);
+ if(p=='/api/profile/list'&&r.method=='GET'){J(res,200,{profiles:Object.entries(db.profiles).map(([id,x])=>({id,name:x.name,made:x.made})).sort((a,b)=>a.made-b.made),me:me?{id:me.id,name:me.name}:null});return true}
+ if(p=='/api/profile/create'&&r.method=='POST'){const n=pname(b.name),pw=String(b.pw||'');if(n.length<2)return J(res,400,{error:'Pick a name with at least 2 letters.'}),true;if(pw.length<4||pw.length>100)return J(res,400,{error:'The password needs at least 4 characters.'}),true;
+  if(Object.values(db.profiles).some(x=>x.name.toLowerCase()==n.toLowerCase()))return J(res,409,{error:'That name is taken — pick another one.'}),true;if(Object.keys(db.profiles).length>=5000)return J(res,503,{error:'Too many profiles.'}),true;
+  const pl=plocked('c'+ip);if(pl)return J(res,429,{error:`Too many new profiles. Try again in ${pl}s.`}),true;pfailed('c'+ip);
+  const id='p'+crypto.randomBytes(9).toString('hex');db.profiles[id]={name:n,pw:scryptHash(pw),made:now(),rev:0};pLogin(res,id);audit('profile-create',{id,ip});J(res,200,{id,name:n});return true}
+ if(p=='/api/profile/login'&&r.method=='POST'){const id=String(b.id||''),x=db.profiles[id];const k='l'+ip+id,l=plocked(k);if(l)return J(res,429,{error:`Too many wrong passwords. Try again in ${l}s.`}),true;
+  if(!x||!pwCheck(String(b.pw||''),x.pw)){pfailed(k);audit('profile-login-fail',{id,ip});return J(res,401,{error:'Wrong password.'}),true}pLogin(res,id);J(res,200,{id,name:x.name});return true}
+ if(p=='/api/profile/logout'&&r.method=='POST'){const t=cookies(r).dcp;if(t)delete db.psess[sha(t)];save();setCookie(res,'dcp','',0);J(res,200,{ok:true});return true}
+ if(!me){J(res,401,{error:'Please unlock your profile first.'});return true}
+ const F=path.join(PDIR,me.id+'.json');
+ if(p=='/api/profile/save'&&r.method=='GET'){let d=null;try{d=JSON.parse(fs.readFileSync(F,'utf8'))}catch{}J(res,200,{id:me.id,name:me.name,rev:me.rev||0,data:d});return true}
+ if(p=='/api/profile/save'&&r.method=='POST'){const d=b.data;if(!d||typeof d!='object'||Array.isArray(d))return J(res,400,{error:'Bad save.'}),true;const t=JSON.stringify(d);if(t.length>2.5e6)return J(res,413,{error:'Save too large.'}),true;
+  const tmp=F+'.tmp';fs.writeFileSync(tmp,t);fs.renameSync(tmp,F);db.profiles[me.id].rev=(db.profiles[me.id].rev||0)+1;db.profiles[me.id].at=now();save();J(res,200,{ok:true,rev:db.profiles[me.id].rev});return true}
+ J(res,404,{error:'Not found'});return true}
+function device(r,res){const pp=profOf(r);if(pp){const k='P'+pp.id;db.devices[k]=db.devices[k]||{matches:0,freeUsed:false};return db.devices[k]}let d=cookies(r).dcd;if(!d||!/^[A-Za-z0-9_-]{20,}$/.test(d)){d=crypto.randomBytes(24).toString('base64url');setCookie(res,'dcd',d,3650*86400e3)}const k=sha(d);db.devices[k]=db.devices[k]||{matches:0,freeUsed:false};return db.devices[k]}
 const J=(res,c,o)=>{res.writeHead(c,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(o))};
-const body=r=>new Promise(ok=>{let b='';r.on('data',c=>{b+=c;if(b.length>4096)r.destroy()});r.on('end',()=>{try{ok(JSON.parse(b||'{}'))}catch{ok({})}})});
+const body=(r,lim)=>new Promise(ok=>{let b='';r.on('data',c=>{b+=c;if(b.length>(lim||4096))r.destroy()});r.on('end',()=>{try{ok(JSON.parse(b||'{}'))}catch{ok({})}})});
 const DEV_ROLES=['perm','own15','limited','free'];const view=s=>s?{role:s.role,expiresAt:s.role=='perm'?null:s.expiresAt}:{role:'none',expiresAt:null};
 function endDevSession(k,by){const s=db.sessions[k];if(!s||!DEV_ROLES.includes(s.role)||s.revoked)return false;s.revoked=true;if(s.grant&&db.grants[s.grant])db.grants[s.grant].redeemed=false;audit('access-ended',{id:k.slice(0,8),role:s.role,by});return true}
 function endAllDev(by){let n=0;for(const k of Object.keys(db.sessions))if(db.sessions[k].expiresAt>now()&&endDevSession(k,by))n++;save();if(CLS)CLS.revokeAll();return n}
@@ -41,7 +64,8 @@ const server=http.createServer(async(r,res)=>{hdr(r,res);const u=new URL(r.url,'
  if(r.method=='OPTIONS'){res.writeHead(204);return res.end()}
  if(p.startsWith('/api/')){
   if(r.method=='POST'&&(r.headers['x-dc']!='1'||!sameOrigin(r)))return J(res,403,{error:'Forbidden'});
-  const S=session(r),b=r.method=='POST'?await body(r):{},ip=ipOf(r);
+  const S=session(r),b=r.method=='POST'?await body(r,p=='/api/profile/save'?3e6:4096):{},ip=ipOf(r);
+  const PR=await profileApi(r,res,p,b,ip);if(PR)return;
   if(p=='/api/status'&&r.method=='GET'){device(r,res);return J(res,200,{...view(S),serverNow:now(),remainingMs:S&&S.role!='perm'?Math.max(0,S.expiresAt-now()):null})}
   if(p=='/api/redeem'&&r.method=='POST'){const l=locked(ip);if(l)return J(res,429,{error:`Too many incorrect keys. Try again in ${l}s.`});const key=String(b.key||'').trim().slice(0,200);if(!key)return J(res,400,{error:'Enter a key.'});
    let out=null;if(scryptCheck(key,PERM_HASH)){out={role:'perm',expiresAt:now()+PERM_SESSION_MS,label:'permanent'};audit('perm-login',{ip})}
@@ -49,10 +73,10 @@ const server=http.createServer(async(r,res)=>{hdr(r,res);const u=new URL(r.url,'
    else if(scryptCheck(key,REV_HASH)){out={role:'revoke',expiresAt:now()+30*60e3,label:'revocation'};audit('revoke-login',{ip})}
    else{const gh=sha(key),g=db.grants[gh]||db.grants[sha(NORM(key))];if(g&&!g.revoked){if(g.redeemed){failed(ip);audit('grant-reuse-denied',{ip,grant:gh.slice(0,8)});return J(res,403,{error:'This key has already been used.'})}g.redeemed=true;g.redeemedAt=now();out={role:'limited',expiresAt:now()+g.ms,label:g.label||'limited',grant:gh};audit('limited-redeemed',{ip,grant:gh.slice(0,8),ms:g.ms})}}
    if(!out){failed(ip);audit('bad-key',{ip});return J(res,403,{error:'Incorrect key.'})}
-   const id=crypto.randomBytes(32).toString('base64url');db.sessions[sha(id)]={role:out.role,createdAt:now(),expiresAt:out.expiresAt,label:out.label,grant:out.grant||null,device:cookies(r).dcd?sha(cookies(r).dcd):null};save();setCookie(res,'dcs',id,out.role=='perm'?PERM_SESSION_MS:out.expiresAt-now()+60e3);
+   const id=crypto.randomBytes(32).toString('base64url');db.sessions[sha(id)]={role:out.role,createdAt:now(),expiresAt:out.expiresAt,label:out.label,grant:out.grant||null,device:cookies(r).dcd?sha(cookies(r).dcd):null,pid:(profOf(r)||{}).id||null};save();setCookie(res,'dcs',id,out.role=='perm'?PERM_SESSION_MS:out.expiresAt-now()+60e3);
    return J(res,200,{...view(db.sessions[sha(id)]),serverNow:now(),remainingMs:out.role=='perm'?null:out.expiresAt-now()})}
   if(p=='/api/match'&&r.method=='POST'){const d=device(r,res);d.matches=Math.min(1000,d.matches+1);save();return J(res,200,{ok:true})}
-  if(p=='/api/free'&&r.method=='POST'){const d=device(r,res);if(d.freeUsed)return J(res,403,{error:'The free reward was already claimed.'});if(d.matches<3)return J(res,403,{error:'Complete three matches first.'});d.freeUsed=true;const id=crypto.randomBytes(32).toString('base64url');db.sessions[sha(id)]={role:'free',createdAt:now(),expiresAt:now()+FREE_MS,label:'free reward',grant:null,device:null};save();setCookie(res,'dcs',id,FREE_MS+60e3);audit('free-claimed',{ip});return J(res,200,{role:'free',expiresAt:now()+FREE_MS,serverNow:now(),remainingMs:FREE_MS})}
+  if(p=='/api/free'&&r.method=='POST'){const d=device(r,res);if(d.freeUsed)return J(res,403,{error:'The free reward was already claimed.'});if(d.matches<3)return J(res,403,{error:'Complete three matches first.'});d.freeUsed=true;const id=crypto.randomBytes(32).toString('base64url');db.sessions[sha(id)]={role:'free',createdAt:now(),expiresAt:now()+FREE_MS,label:'free reward',grant:null,device:null,pid:(profOf(r)||{}).id||null};save();setCookie(res,'dcs',id,FREE_MS+60e3);audit('free-claimed',{ip});return J(res,200,{role:'free',expiresAt:now()+FREE_MS,serverNow:now(),remainingMs:FREE_MS})}
   if(p=='/api/logout'&&r.method=='POST'){if(S)delete db.sessions[S.key];save();setCookie(res,'dcs','',0);return J(res,200,{ok:true})}
 
   /* ---- suggestions box: anyone can submit and vote; only the owner approves, rejects or picks the winner ---- */
