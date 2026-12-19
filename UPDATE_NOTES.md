@@ -36,3 +36,12 @@ Known limits: no rivers in the world yet; speed only measured in a software rend
 
 ## Dec 18 — merged: The Pursuit of Doku (made in another chat)
 - The live pursuit screen (team travelling through the forest, countdown to Chapter 4 on Tuesday, Dec 22, 2026 at 5:00 PM EST) and the new running/leaping leg animation are merged into this version together with the guest/profile changes.
+- Fix: the second monster's gift now only shows up after the player has met the original monster and has actually been playing for a bit — never before the first click.
+
+## Dec 18 evening — Default profile, cursed pointer, "SEE YOU SOON" abduction
+- SKIP ▶ START PLAYING now makes an automatic profile, "Player 1" (no name or password). It loads by itself every time you come back. More profiles can be added any time from MORE (👤 PLAYER 1 · ＋ ADD A PROFILE), and you can switch with 👥 SWITCH PROFILE.
+- Cursed pointer: the frame of the ??? profile cracks, the creature's head breaks out toward you (shadow, lean, red glow) and bites the pointer. The pointer turns black with a red pulse. If you pull away, red strands chase it; after 5 seconds they wrap it and drag it back into the profile, and the corruption starts. ✕ EXIT / Esc always work. Works with a finger on phones too.
+- New "SEE YOU SOON." cinematic when the gift is taken: both monsters speak together; a hand grabs Doku, lifts his mask, yanks his collar and smashes his face into the screen (the glass cracks); then strands wrap him and he is pulled into the creature's body. The creature leaves and the fighters are dizzy. The words stay on screen the whole time, all input (mouse, keyboard, touch, controller) is blocked so it can't be skipped, but you can still leave the game.
+- Lag: the old version left heavy blur filters running after the event. They are gone, and everything the cinematic uses is cleaned up when it ends. Measured: same smooth frame time before, during and after, even after 3 events in a row.
+- Fix: a random live event could pop up on top of a monster scene. It can't now.
+- Fix: the final chapter could break when it picked a new element for the random hero. Fixed.
