@@ -1,6 +1,7 @@
 # server-side profile isolation test: python3 tprof_srv.py <devkey>
 import requests,sys,json
-B='http://localhost:8144';H={'X-DC':'1','Content-Type':'application/json'}
+import os
+B=os.environ.get('DCB','http://localhost:8144');H={'X-DC':'1','Content-Type':'application/json'}
 key=sys.argv[1] if len(sys.argv)>1 else ''
 ok=0;n=0
 def chk(name,c):
@@ -20,7 +21,7 @@ chk('right password works',c.post(B+'/api/profile/login',headers=H,data=json.dum
 chk('then reads A only',c.get(B+'/api/profile/save').json()['data']['dc']['coins']==111)
 lst=requests.get(B+'/api/profile/list').json()
 chk('list has no password hashes','pw' not in json.dumps(lst) and 'scrypt' not in json.dumps(lst))
-db=json.load(open('/tmp/d/db.json'));chk('passwords stored hashed',all(p['pw'].startswith('scrypt$') and 'apple' not in p['pw'] for p in db['profiles'].values()))
+db=json.load(open(os.environ.get('DCDB','/tmp/d/db.json')));chk('passwords stored hashed',all(p['pw'].startswith('scrypt$') and 'apple' not in p['pw'] for p in db['profiles'].values()))
 if key:
     r=a.post(B+'/api/redeem',headers=H,data=json.dumps({'key':key}));chk('A redeems dev key',r.ok and r.json().get('role')=='perm')
     chk('A has dev role',a.get(B+'/api/status').json()['role']=='perm')
@@ -30,4 +31,22 @@ if key:
     chk('B cannot use admin',a.get(B+'/api/admin/sessions').status_code==403)
     a.post(B+'/api/profile/login',headers=H,data=json.dumps({'id':ida,'pw':'apple123'}))
     chk('back on A: dev role again',a.get(B+'/api/status').json()['role']=='perm')
+
+# new: rename, change password, delete (and dev access never opens someone else's profile)
+chk('A renames itself',a.post(B+'/api/profile/rename',headers=H,data=json.dumps({'name':'Alicia'})).ok)
+chk('rename to taken name refused',a.post(B+'/api/profile/rename',headers=H,data=json.dumps({'name':'bob'})).status_code in (409,400))
+chk('stranger cannot rename',requests.post(B+'/api/profile/rename',headers=H,data=json.dumps({'name':'X1'})).status_code==401)
+chk('password change needs old password',a.post(B+'/api/profile/password',headers=H,data=json.dumps({'old':'wrong','pw':'pear4567'})).status_code==401)
+chk('password change works',a.post(B+'/api/profile/password',headers=H,data=json.dumps({'old':'apple123','pw':'pear4567'})).ok)
+chk('old password no longer opens A',requests.Session().post(B+'/api/profile/login',headers=H,data=json.dumps({'id':ida,'pw':'apple123'})).status_code==401)
+chk('other session on A signed out after password change',c.get(B+'/api/profile/save').status_code==401)
+chk('delete with wrong password refused',requests.post(B+'/api/profile/delete',headers=H,data=json.dumps({'id':idb,'pw':'nope'})).status_code==401)
+if key:
+    d=requests.Session();d.post(B+'/api/redeem',headers=H,data=json.dumps({'key':key}))
+    chk('dev key cannot open B without its password',d.post(B+'/api/profile/login',headers=H,data=json.dumps({'id':idb,'pw':''})).status_code in (400,401))
+    chk('dev key cannot read B',d.get(B+'/api/profile/save').status_code==401)
+chk('delete B with its password',requests.post(B+'/api/profile/delete',headers=H,data=json.dumps({'id':idb,'pw':'banana99'})).ok)
+chk('B gone from list',idb not in json.dumps(requests.get(B+'/api/profile/list').json()))
+chk('B session no longer works',b.get(B+'/api/profile/save').status_code==401)
+requests.post(B+'/api/profile/delete',headers=H,data=json.dumps({'id':ida,'pw':'pear4567'}))
 print(f'{ok}/{n} passed')

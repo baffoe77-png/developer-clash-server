@@ -45,8 +45,16 @@ async function profileApi(r,res,p,b,ip){if(!p.startsWith('/api/profile'))return 
  if(p=='/api/profile/login'&&r.method=='POST'){const id=String(b.id||''),x=db.profiles[id];const k='l'+ip+id,l=plocked(k);if(l)return J(res,429,{error:`Too many wrong passwords. Try again in ${l}s.`}),true;
   if(!x||!pwCheck(String(b.pw||''),x.pw)){pfailed(k);audit('profile-login-fail',{id,ip});return J(res,401,{error:'Wrong password.'}),true}pLogin(res,id);J(res,200,{id,name:x.name});return true}
  if(p=='/api/profile/logout'&&r.method=='POST'){const t=cookies(r).dcp;if(t)delete db.psess[sha(t)];save();setCookie(res,'dcp','',0);J(res,200,{ok:true});return true}
+ // delete a profile: needs that profile's own password (works for any profile, so a limited developer key never opens someone else's)
+ if(p=='/api/profile/delete'&&r.method=='POST'){const id=String(b.id||''),x=db.profiles[id];const k='d'+ip+id,l=plocked(k);if(l)return J(res,429,{error:`Too many wrong passwords. Try again in ${l}s.`}),true;
+  if(!x||!pwCheck(String(b.pw||''),x.pw)){pfailed(k);audit('profile-delete-fail',{id,ip});return J(res,401,{error:'Wrong password.'}),true}
+  delete db.profiles[id];for(const t in db.psess)if(db.psess[t].pid===id)delete db.psess[t];for(const t in db.sessions)if(db.sessions[t].pid===id)db.sessions[t].revoked=true;delete db.devices['P'+id];try{fs.unlinkSync(path.join(PDIR,id+'.json'))}catch{}save();audit('profile-delete',{id,ip});
+  if(me&&me.id===id)setCookie(res,'dcp','',0);J(res,200,{ok:true});return true}
  if(!me){J(res,401,{error:'Please unlock your profile first.'});return true}
  const F=path.join(PDIR,me.id+'.json');
+ if(p=='/api/profile/rename'&&r.method=='POST'){const n=pname(b.name);if(n.length<2)return J(res,400,{error:'Pick a name with at least 2 letters.'}),true;if(Object.entries(db.profiles).some(([id,x])=>id!==me.id&&x.name.toLowerCase()==n.toLowerCase()))return J(res,409,{error:'That name is taken — pick another one.'}),true;db.profiles[me.id].name=n;save();audit('profile-rename',{id:me.id,ip});J(res,200,{ok:true,name:n});return true}
+ if(p=='/api/profile/password'&&r.method=='POST'){const k='w'+ip+me.id,l=plocked(k);if(l)return J(res,429,{error:`Too many wrong passwords. Try again in ${l}s.`}),true;const x=db.profiles[me.id];if(!pwCheck(String(b.old||''),x.pw)){pfailed(k);return J(res,401,{error:'Your current password is wrong.'}),true}
+  const pw=String(b.pw||'');if(pw.length<4||pw.length>100)return J(res,400,{error:'The new password needs 4 to 100 characters.'}),true;x.pw=scryptHash(pw);for(const t in db.psess)if(db.psess[t].pid===me.id&&t!==sha(cookies(r).dcp||''))delete db.psess[t];save();audit('profile-password',{id:me.id,ip});J(res,200,{ok:true});return true}
  if(p=='/api/profile/save'&&r.method=='GET'){let d=null;try{d=JSON.parse(fs.readFileSync(F,'utf8'))}catch{}J(res,200,{id:me.id,name:me.name,rev:me.rev||0,data:d});return true}
  if(p=='/api/profile/save'&&r.method=='POST'){const d=b.data;if(!d||typeof d!='object'||Array.isArray(d))return J(res,400,{error:'Bad save.'}),true;const t=JSON.stringify(d);if(t.length>2.5e6)return J(res,413,{error:'Save too large.'}),true;
   const tmp=F+'.tmp';fs.writeFileSync(tmp,t);fs.renameSync(tmp,F);db.profiles[me.id].rev=(db.profiles[me.id].rev||0)+1;db.profiles[me.id].at=now();save();J(res,200,{ok:true,rev:db.profiles[me.id].rev});return true}
