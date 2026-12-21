@@ -12574,21 +12574,22 @@ function ncPlay(o){return new Promise(res=>{if(document.querySelector('#ncase'))
  d.innerHTML=`<canvas class="ncgl"></canvas><canvas class="nc2d"></canvas><div class="ncbar">${canSkip?'<button class="ncsk">Skip ▸</button><button class="ncoff">Skip forever</button>':`<small>Watch ${3-seen} more time${3-seen==1?'':'s'} to unlock skipping (${seen}/3)</small>`}</div><div class="ncdots">${[0,1,2,3,4,5,6].map(()=>'<i></i>').join('')}</div><canvas class="nctop"></canvas>`;
  document.body.appendChild(d);const cv=d.querySelector('.nc2d'),g=cv.getContext('2d'),tc=d.querySelector('.nctop'),tg=tc.getContext('2d');const st={t:0,seg:-1,u:0,last:performance.now(),run:1,parts:[],flash:0,shk:0,d,tg};NC.st=st;NC.tf=0;
  const fit=()=>{const dp=Math.min(devicePixelRatio||1,1.5);for(const c of[cv,tc]){c.width=innerWidth*dp;c.height=innerHeight*dp}const a=innerWidth/innerHeight;st.VH=a>=1?540:760;st.VW=st.VH*a;st.px=cv.width/st.VW;st.port=a<1;if(st.gl)ncGLSize(st);st.ink=null};fit();addEventListener('resize',fit);
- let done=0;const fin=(counted)=>{if(done)return;done=1;st.run=0;removeEventListener('resize',fit);removeEventListener('keydown',kd,true);ncGLFree(st);st.ink=null;NC.sn=null;if(counted){S.scW=(S.scW||0)+1;S.sc138=1;save()}d.classList.add('out');setTimeout(()=>{d.remove();res()},380)};
+ let done=0;const fin=(counted)=>{if(done)return;done=1;st.run=0;ncMusOff(st);removeEventListener('resize',fit);removeEventListener('keydown',kd,true);ncGLFree(st);st.ink=null;NC.sn=null;if(counted){S.scW=(S.scW||0)+1;S.sc138=1;save()}d.classList.add('out');setTimeout(()=>{d.remove();res()},380)};
  const kd=e=>{if(e.key=='Escape'&&canSkip){e.preventDefault();fin(false)}};addEventListener('keydown',kd,true);
  if(canSkip){d.querySelector('.ncsk').onclick=()=>fin(false);d.querySelector('.ncoff').onclick=()=>{S.scOff=1;save();fin(false)}}
- const SEG=[ncChapters,ncPursuit,ncSad,ncTwin,ncMonster,ncXmas].concat(typeof ncDCBot=='function'?[ncDCBot]:[],[ncEnd]),DUR=[6.4,7.4,6.4,6.4,19.2,6].concat(typeof ncDCBot=='function'?[22.4]:[],[3.4]);
+ const SEG=[ncChapters,ncPursuit,ncSad,ncTwin,ncMonster,ncXmas].concat(typeof ncDCBot=='function'?[ncDCBot]:[],[ncEnd]),DUR=[9.5,11.5,9.5,9.5,NCM.dur,9].concat(typeof ncDCBot=='function'?[NCDB_DUR]:[],[5]);
  const frame=now=>{if(!st.run)return;requestAnimationFrame(frame);const dt=Math.min(.05,(now-st.last)/1000);st.last=now;if(document.hidden)return;st.t+=dt;
   let acc=0,k=0;for(;k<SEG.length;k++){if(st.t<acc+DUR[k])break;acc+=DUR[k]}if(k>=SEG.length){fin(true);return}
-  if(k!==st.seg){if(SEG[st.seg]&&SEG[st.seg].end)SEG[st.seg].end(st);st.seg=k;st.flash=.9;st.wipe=1;st.parts=[];st.gls=null;ncHit(k);d.querySelectorAll('.ncdots i').forEach((x,i)=>x.className=i<=Math.min(k,SEG.length-2)&&k<SEG.length-1?'on':'')}
+  if(k!==st.seg){if(SEG[st.seg]&&SEG[st.seg].end)SEG[st.seg].end(st);st.seg=k;st.flash=.5;st.wipe=1;st.parts=[];st.gls=null;ncHit(k);d.querySelectorAll('.ncdots i').forEach((x,i)=>x.className=i<=Math.min(k,SEG.length-2)&&k<SEG.length-1?'on':'')}
   st.u=(st.t-acc)/DUR[k];st.lt=st.t-acc;st.dt=dt;st.shk*=Math.pow(.02,dt);st.wipe=Math.max(0,(st.wipe||0)-dt*2.6);
-  g.setTransform(st.px,0,0,st.px,0,0);g.clearRect(0,0,st.VW,st.VH);g.save();if(st.shk>.3)g.translate((Math.random()-.5)*st.shk,(Math.random()-.5)*st.shk);try{SEG[k](g,st,dt)}catch(e){console.error(e)}
+  ncMusTick(st,SEG[k]);g.setTransform(st.px,0,0,st.px,0,0);g.clearRect(0,0,st.VW,st.VH);g.save();if(st.shk>.3)g.translate((Math.random()-.5)*st.shk,(Math.random()-.5)*st.shk);try{SEG[k](g,st,dt)}catch(e){console.error(e)}
   if(st.gl){const on=!!st.gls;st.gl.cv.style.visibility=on?'visible':'hidden';if(on)ncGLRender(st)}
   for(const q of st.parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=(q.g||0)*dt;q.l-=dt;g.globalAlpha=Math.max(0,Math.min(1,q.l));g.fillStyle=q.c;g.fillRect(q.x-q.r/2,q.y-q.r/2,q.r,q.r)}g.globalAlpha=1;st.parts=st.parts.filter(q=>q.l>0);g.restore();
+  {const rem=DUR[k]-st.lt;if(rem<.6&&SEG[k]!==ncMonster&&SEG[k]!==ncEnd){g.fillStyle=`rgba(0,0,0,${(1-rem/.6)*.9})`;g.fillRect(0,0,st.VW,st.VH)}}
   const VW=st.VW,VH=st.VH,lb=VH*.075;g.fillStyle='#000';g.fillRect(0,0,VW,lb);g.fillRect(0,VH-lb,VW,lb);
   if(st.wipe>0){const w=st.wipe;g.save();g.globalAlpha=Math.min(1,w*1.3);const x=VW*(1-w)*1.6-VW*.3;const q=g.createLinearGradient(x-VW*.4,0,x+VW*.4,0);q.addColorStop(0,'rgba(0,0,0,0)');q.addColorStop(.5,'rgba(255,255,255,.55)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(0,0,VW,VH);g.restore()}
   if(st.flash>0){g.fillStyle=`rgba(255,255,255,${Math.min(.8,st.flash)})`;g.fillRect(0,0,VW,VH);st.flash-=dt*3}};
- (async()=>{try{await Promise.race([ncGLInit(st,d),sleep(2500)])}catch(e){}if(st.run){st.last=performance.now();requestAnimationFrame(frame)}})()})}
+ (async()=>{try{await Promise.race([ncGLInit(st,d),sleep(2500)])}catch(e){}if(st.run){ncMusOn(st);st.last=performance.now();requestAnimationFrame(frame)}})()})}
 /* ---------- real 3D shots (three.js): the CHAPTERS orb, and the moonlit sea with the island ---------- */
 async function ncGLInit(st,d){if(!hasGL())return;await load3D();if(!st.run)return;const T=THR,ph=PHONE(),cv=d.querySelector('.ncgl');const R=new T.WebGLRenderer({canvas:cv,antialias:!ph,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio||1,ph?1:1.25));R.toneMapping=T.ACESFilmicToneMapping;
  const scn=new T.Scene(),cam=new T.PerspectiveCamera(45,1,.1,2000);
@@ -12635,7 +12636,7 @@ function ncChapters(g,st){const VW=st.VW,VH=st.VH,t=st.t,u=st.u;if(st.gl){st.gls
 function ncChapCards(g,st,flat){const VW=st.VW,VH=st.VH,t=st.t,u=st.u,cx=VW/2,cy=VH*.56;
  // chapter cards (the real chapter art) sweeping past the orb
  if(!NC.arts){NC.arts=['c1','c2','c3','pursuit'].map(k=>{const c=document.createElement('canvas');c.width=300;c.height=150;try{chapArt(c,k)}catch(e){}return c})}
- const names=['CHAPTER 1','CHAPTER 2','CHAPTER 3','THE PURSUIT'];for(let i=0;i<4;i++){const p=(u*1.3-i*.18);if(p<0||p>1)continue;const x=VW*1.2-p*VW*1.5,y=VH*(.76+.06*Math.sin(i*2)),w=VW*(st.port?.32:.2),hh=w/2;g.save();g.translate(x,y);g.rotate(-.06+i*.03);g.shadowColor='#7a6cff';g.shadowBlur=20;g.drawImage(NC.arts[i],-w/2,-hh/2,w,hh);g.shadowBlur=0;g.strokeStyle='#a99bff';g.lineWidth=2;g.strokeRect(-w/2,-hh/2,w,hh);g.fillStyle='#fff';g.font=`800 ${Math.round(w*.08)}px Rajdhani,system-ui`;g.fillText(names[i],-w/2+8,hh/2-8);g.restore()}
+ const names=['CHAPTER 1','CHAPTER 2','CHAPTER 3','THE PURSUIT'];for(let i=0;i<4;i++){const p=(u*1.9-i*.24);if(p<0||p>1)continue;const x=VW*1.2-p*VW*1.5,y=VH*(.76+.06*Math.sin(i*2)),w=VW*(st.port?.32:.2),hh=w/2;g.save();g.translate(x,y);g.rotate(-.06+i*.03);g.shadowColor='#7a6cff';g.shadowBlur=20;g.drawImage(NC.arts[i],-w/2,-hh/2,w,hh);g.shadowBlur=0;g.strokeStyle='#a99bff';g.lineWidth=2;g.strokeRect(-w/2,-hh/2,w,hh);g.fillStyle='#fff';g.font=`800 ${Math.round(w*.08)}px Rajdhani,system-ui`;g.fillText(names[i],-w/2+8,hh/2-8);g.restore()}
  if(Math.random()<.5)ncP(st,cx+(Math.random()-.5)*300,cy+(Math.random()-.5)*200,Math.random()<.5?'#9fd0ff':'#c8a0ff',{vy:-60,l:1.2,r:2});
  ncTitle(g,st,'CHAPTERS','A whole new storyline awaits.','#8ab8ff')}
 /* SHOT 2 — THE PURSUIT OF DOKU: the team runs through the forest, a typewriter strike, a masked figure far ahead */
@@ -12719,9 +12720,26 @@ function ncBucket(g,x,y,s,a){g.save();g.globalAlpha=a;g.translate(x,y);g.scale(s
  const q=g.createLinearGradient(-50,0,50,0);q.addColorStop(0,'#4a4a52');q.addColorStop(.5,'#8a8a94');q.addColorStop(1,'#3a3a42');g.fillStyle=q;g.beginPath();g.moveTo(-48,-70);g.lineTo(48,-70);g.lineTo(38,0);g.lineTo(-38,0);g.closePath();g.fill();
  g.strokeStyle='#2a2a30';g.lineWidth=3;for(const yy of[-58,-18])g.beginPath(),g.moveTo(-46+(yy+70)*.14,yy),g.lineTo(46-(yy+70)*.14,yy),g.stroke();g.fillStyle='#f2efe6';g.beginPath();g.ellipse(0,-70,48,11,0,0,7);g.fill();g.fillStyle='rgba(200,196,186,.8)';for(let i=0;i<14;i++){g.beginPath();g.arc(-36+i*5.5,-70+Math.sin(i*1.7)*4,2,0,7);g.fill()}
  g.strokeStyle='#5a5a64';g.lineWidth=3;g.beginPath();g.arc(0,-70,52,Math.PI*1.05,Math.PI*1.95);g.stroke();g.restore()}
-function ncMonster(g,st){const VW=st.VW,VH=st.VH,t=st.t,lt=st.lt,tg=st.tg,d=st.d,px=st.px,dt=st.dt||.016;
+/* timing of the monster interruption (seconds into the shot). The drawing plan is fixed-length, so the shot length is known up front. */
+const NCM={arm0:4.0,scr0:7.6,scr1:15.4,snap0:18.2,dip0:19.2,DRAW:7.5,ORDER:[0,2,1,3,4,5,6,7,8,9,10,11,12,13,14],REDIP:[2,5]};
+NCM.pend=NCM.dip0+2.1+NCM.REDIP.length*2.3+(.5+.4*3+.18*9)+NCM.DRAW;NCM.wd1=NCM.pend+1.6;NCM.tear=NCM.wd1+4.4;NCM.dur=NCM.tear+1.2;
+/* a bucket of white, chalky ink: glossy surface, ripples when the claw goes in, drips on the rim */
+function ncInkBucket(g,x,y,s,a,st){g.save();g.globalAlpha=a;g.translate(x,y);g.scale(s,s);g.fillStyle='rgba(0,0,0,.6)';g.beginPath();g.ellipse(0,4,58,10,0,0,7);g.fill();
+ const q=g.createLinearGradient(-50,0,50,0);q.addColorStop(0,'#3e3e46');q.addColorStop(.5,'#84848e');q.addColorStop(1,'#34343c');g.fillStyle=q;g.beginPath();g.moveTo(-48,-70);g.lineTo(48,-70);g.lineTo(38,0);g.lineTo(-38,0);g.closePath();g.fill();
+ g.strokeStyle='#26262c';g.lineWidth=3;for(const yy of[-58,-18]){g.beginPath();g.moveTo(-46+(yy+70)*.14,yy);g.lineTo(46-(yy+70)*.14,yy);g.stroke()}
+ g.fillStyle='rgba(245,243,236,.92)';for(const[dx,L]of[[-30,16],[-8,26],[22,12],[36,20]]){g.beginPath();g.moveTo(dx-3,-70);g.lineTo(dx+3,-70);g.lineTo(dx+1.5,-70+L);g.arc(dx,-70+L,2.6,0,Math.PI);g.closePath();g.fill()}
+ const sf=g.createRadialGradient(-14,-74,2,0,-70,50);sf.addColorStop(0,'#ffffff');sf.addColorStop(.6,'#ecebe4');sf.addColorStop(1,'#c9c7bf');g.fillStyle=sf;g.beginPath();g.ellipse(0,-70,48,11,0,0,7);g.fill();
+ g.save();g.beginPath();g.ellipse(0,-70,48,11,0,0,7);g.clip();g.strokeStyle='rgba(150,148,140,.55)';g.lineWidth=1.4;for(const r of(st.rip||[])){const k=(st.lt-r)/1.1;if(k<0||k>1)continue;g.globalAlpha=a*(1-k);g.beginPath();g.ellipse(-4,-70,6+k*44,1.5+k*10,0,0,7);g.stroke()}g.restore();
+ g.globalAlpha=a;g.fillStyle='rgba(255,255,255,.8)';g.beginPath();g.ellipse(-20,-73,10,2,-.1,0,7);g.fill();g.strokeStyle='#55555f';g.lineWidth=3;g.beginPath();g.arc(0,-70,52,Math.PI*1.05,Math.PI*1.95);g.stroke();g.restore()}
+/* the drawing plan: strokes in face order, with trips back to the bucket for more ink */
+function ncMonPlan(st,L2,bucket,start){const P=[];let t0=NCM.dip0,cur=start;const add=(k,d,o)=>{P.push(Object.assign({k,t0,t1:t0+d,d},o));t0+=d};
+ add('move',.7,{a:cur,b:bucket});add('dip',1.4,{});cur=bucket;let tot=0;for(const p of L2)for(let i=1;i<p.length;i++)tot+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);const sp=tot/NCM.DRAW;let done=0;
+ L2.forEach((p,i)=>{const s={x:p[0][0],y:p[0][1]};if(NCM.REDIP.includes(i)){add('move',.6,{a:cur,b:bucket});add('dip',1.2,{});add('move',.5,{a:bucket,b:s})}else add('move',i==0?.5:i>=6?.18:.4,{a:cur,b:s});
+  let len=0;for(let k=1;k<p.length;k++)len+=Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]);add('draw',len/sp,{i,from:done,len});done+=len;const e=p[p.length-1];cur={x:e[0],y:e[1]}});
+ return{P,tot,end:cur}}
+function ncMonster(g,st){const VW=st.VW,VH=st.VH,t=st.t,lt=st.lt,tg=st.tg,px=st.px,dt=st.dt||.016;
  // the advertisement, played straight: a framed card with a title, a picture (a silhouette in fog) and text
- const card={x:VW/2,y:VH*.47,w:Math.min(VW*.8,620),h:VH*.52};st.mrot=(lt>3.2&&lt<7.4?Math.sin(t*22)*.01:0);
+ const card={x:VW/2,y:VH*.47,w:Math.min(VW*.8,620),h:VH*.52};st.mrot=(lt>NCM.scr0&&lt<NCM.scr1?Math.sin(t*22)*.01:0);
  const bg=g.createRadialGradient(VW/2,VH*.5,10,VW/2,VH*.5,VW*.7);bg.addColorStop(0,'#2a0f3a');bg.addColorStop(1,'#050208');g.fillStyle=bg;g.fillRect(0,0,VW,VH);
  g.save();g.translate(card.x,card.y);g.rotate(st.mrot);g.fillStyle='rgba(20,8,30,.9)';g.strokeStyle='#a35cff';g.lineWidth=2;g.beginPath();g.roundRect(-card.w/2,-card.h/2,card.w,card.h,16);g.fill();g.stroke();
  for(let i=0;i<5;i++){const fx=Math.sin(t*.4+i)*card.w*.3,q=g.createRadialGradient(fx,card.h*.2,0,fx,card.h*.2,card.w*.3);q.addColorStop(0,'rgba(160,120,200,.12)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(-card.w/2,-card.h/2,card.w,card.h)}
@@ -12729,42 +12747,88 @@ function ncMonster(g,st){const VW=st.VW,VH=st.VH,t=st.t,lt=st.lt,tg=st.tg,d=st.d
  g.shadowColor='#c89bff';g.shadowBlur=18;g.fillStyle='#fff';g.font=`900 ${Math.round(Math.min(VW*.07,52))}px Rajdhani,system-ui`;g.fillText('A NEW MYSTERY',0,-card.h*.32);g.shadowBlur=0;g.fillStyle='#c89bff';g.font=`700 ${Math.round(Math.min(VW*.03,20))}px Rajdhani,system-ui`;g.fillText('Something is coming to Developer Clash…',0,card.h*.42);g.restore();
  // ---- everything that follows lives on the layer ABOVE the interface
  tg.setTransform(px,0,0,px,0,0);tg.clearRect(0,0,VW,VH);
- if(!st.ink){const c=document.createElement('canvas');c.width=Math.ceil(VW*px);c.height=Math.ceil(VH*px);st.ink=c;st.inkg=c.getContext('2d');st.inkg.setTransform(px,0,0,px,0,0);st.inkg.lineCap='round';st.inkg.lineJoin='round';st.sc=null;st.lastP=null;st.tp=[];st.dark=0}
+ if(!st.ink){const c=document.createElement('canvas');c.width=Math.ceil(VW*px);c.height=Math.ceil(VH*px);st.ink=c;st.inkg=c.getContext('2d');st.inkg.setTransform(px,0,0,px,0,0);st.inkg.lineCap='round';st.inkg.lineJoin='round';st.sc=null;st.lastP=null;st.tp=[];st.dark=Math.max(0,Math.min(1,(lt-(NCM.scr1-1.2))/1.2));st.drips=[];st.spl=[];st.smu=[];st.plan=null;st.rip=[];st.load=st.load||0;st.hang=0;st.dd=0;st.fd=0}
  const ig=st.inkg;let tip=null,press=0,chalk=0,pose='pen';
- if(lt>1.5&&!st.mw){st.mw=1;ncWhisper();try{tone(46,6,'sawtooth',.045)}catch(e){}}
- // 1) the arm reaches in toward the title
- if(lt>1.6&&lt<3.2){const k=(lt-1.6)/1.6,e=1-Math.pow(1-k,2);tip={x:VW+60-(VW+60-(card.x-card.w*.35))*e,y:VH*.95-(VH*.95-(card.y-card.h*.4))*e}}
- // 2) the claw scratches out EVERYTHING — the title, the picture, the text, the dots and buttons — until the screen is black
- if(lt>=3.2&&lt<7.4){if(!st.sc){st.sc=[];const R=15;for(let r=0;r<R;r++){const y0=VH*(.04+.92*r/(R-1));const n=6+(r%3);for(let i=0;i<n;i++)st.sc.push({x:i%2?VW+30:-30,y:y0+(Math.random()-.5)*26+(i%2?14:-14),r})}st.si=0}
-  const n=st.sc.length,f=Math.min(n-1.001,(lt-3.2)/3.6*n),i=Math.floor(f),fr=f-i,a=st.sc[i],b=st.sc[i+1];tip={x:a.x+(b.x-a.x)*fr+(Math.random()-.5)*6,y:a.y+(b.y-a.y)*fr+(Math.random()-.5)*6};press=1;
+ const tx0=card.x-card.w*.35,ty0=card.y-card.h*.4,hov={x:VW*.62,y:VH*.45};
+ if(lt>NCM.arm0-.4&&!st.mw){st.mw=1;ncWhisper();try{tone(46,12,'sawtooth',.04)}catch(e){}}
+ // 1) the abnormally long arm creeps slowly in toward the title
+ if(lt>NCM.arm0&&lt<NCM.scr0){const k=(lt-NCM.arm0)/(NCM.scr0-NCM.arm0),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;tip={x:VW+60-(VW+60-tx0)*e+Math.sin(t*5)*3*(1-e),y:VH*.95-(VH*.95-ty0)*e+Math.sin(t*3.3)*7*(1-e)};
+  if(k>.85&&!st.creak){st.creak=1;try{tone(180,.6,'sawtooth',.03,90)}catch(e){}}}
+ // 2) the claw slowly scratches out EVERYTHING — the title, the picture, the text, the dots and buttons — until the screen is black
+ if(lt>=NCM.scr0&&lt<NCM.scr1){if(!st.sc){st.sc=[{x:tx0,y:ty0,r:-1}];const R=15;for(let r=0;r<R;r++){const y0=VH*(.04+.92*r/(R-1));const n=6+(r%3);for(let i=0;i<n;i++)st.sc.push({x:i%2?VW+30:-30,y:y0+(Math.random()-.5)*26+(i%2?14:-14),r})}st.si=0}
+  const n=st.sc.length,f=Math.min(n-1.001,(lt-NCM.scr0)/(NCM.scr1-NCM.scr0-.4)*n),i=Math.floor(f),fr=f-i,a=st.sc[i],b=st.sc[i+1];tip={x:a.x+(b.x-a.x)*fr+(Math.random()-.5)*6,y:a.y+(b.y-a.y)*fr+(Math.random()-.5)*6};press=1;
   if(a.r!==b.r){st.lastP=null}else{if(st.lastP){ncGouge(ig,st.lastP,tip);ig.strokeStyle='rgba(4,2,6,.95)';ig.lineWidth=34;ig.beginPath();ig.moveTo(st.lastP.x,st.lastP.y);ig.lineTo(tip.x,tip.y);ig.stroke()}st.lastP=tip}
-  if(i!==st.si){st.si=i;ncScratch(.22);st.shk=2.5}st.dark=Math.max(0,(lt-6.2)/1.2)}
- if(lt>=7.4)st.dark=1;
+  if(i!==st.si){st.si=i;ncScratch(.22);st.shk=2.5}st.dark=Math.max(0,Math.min(1,(lt-(NCM.scr1-1.2))/1.2))}
+ if(lt>=NCM.scr1)st.dark=1;
  tg.drawImage(st.ink,0,0,VW,VH);if(st.dark>0){tg.fillStyle=`rgba(4,2,6,${Math.min(1,st.dark)})`;tg.fillRect(0,0,VW,VH)}
- // 3) it snaps its fingers; a bucket of white chalk powder appears out of nowhere
- const bx=VW*(st.port?.72:.8),by=VH*.9,bs=st.port?.8:1;
- if(lt>=7.4&&lt<8.4){tip={x:VW*.62+Math.sin(t*2)*4,y:VH*.45};pose=lt>7.9?'snapped':'snap';if(lt>7.9&&!st.snp){st.snp=1;ncSnd('snap');for(let k=0;k<10;k++)st.tp.push({x:VW*.62+40,y:VH*.45+30,vx:(Math.random()-.5)*220,vy:(Math.random()-.5)*220,l:.4,c:'#fff',r:2})}}
- if(lt>=8.2){const a=Math.min(1,(lt-8.2)/.3);if(!st.bk){st.bk=1;ncSnd('bucket');for(let k=0;k<40;k++)st.tp.push({x:bx+(Math.random()-.5)*90,y:by-40-Math.random()*40,vx:(Math.random()-.5)*90,vy:-30-Math.random()*60,l:1.4,c:'rgba(240,238,230,.8)',r:3,g:20})}
-  ncBucket(tg,bx,by,bs*(lt<8.5?.6+.4*a:1),a)}
- // 4) the claw dips into the chalk and comes out white
- if(lt>=8.4&&lt<9.8){const k=(lt-8.4)/1.4,dip=Math.sin(k*Math.PI);tip={x:bx-4,y:by-70*bs-10+dip*42};if(k>.45&&!st.dp){st.dp=1;ncSnd('dip');for(let q=0;q<30;q++)st.tp.push({x:bx+(Math.random()-.5)*60,y:by-75*bs,vx:(Math.random()-.5)*80,vy:-40-Math.random()*70,l:1.2,c:'rgba(240,238,230,.85)',r:2.5,g:40})}chalk=k>.5?1:0}
- if(lt>=9.8)chalk=1;
- // 5) it draws its own smiling face, stroke by stroke, slowly, in chalk — dust falls from the claw
- const fx=VW/2,fy=VH*.45,S0=Math.min(VW*1.05,VH*1.55);let wide=Math.max(0,Math.min(1,(lt-15.2)/1.6));
- if(lt>=9.8){const L=ncChalkFace(fx,fy,S0,wide),tot=ncFaceLen(L),p=Math.min(1,(lt-9.8)/5.2);const r=ncChalkDraw(tg,L,tot*(p<1?p:1e9),3);
-  if(p<1){tip=r.tip||{x:fx,y:fy};press=1;if(Math.random()<.55)ncSnd('chalk');for(let q=0;q<2;q++)st.tp.push({x:tip.x+(Math.random()-.5)*5,y:tip.y,vx:(Math.random()-.5)*20,vy:10+Math.random()*30,l:1.6,c:'rgba(240,238,230,.75)',r:1.6+Math.random()*1.4,g:60})}
-  else if(lt<15.2){tip={x:fx+S0*.42,y:fy+S0*.22}}
-  // the pupils settle and stare straight at the player once the drawing is done
-  if(p>=1){const look=Math.min(1,(lt-15)/1);tg.fillStyle='rgba(240,238,230,.85)';for(const sx of[-1,1]){tg.beginPath();tg.arc(fx+sx*S0*.17+(1-look)*Math.sin(t*3)*S0*.03,fy-S0*.11,S0*.02,0,7);tg.fill()}}}
+ // 3) a suspenseful pause: the hand drifts to the middle and hangs there, trembling, in the dark
+ if(lt>=NCM.scr1&&lt<NCM.snap0){const k=Math.min(1,(lt-NCM.scr1)/1.4),e=1-Math.pow(1-k,3),from={x:-30,y:VH*.96};tip={x:from.x+(hov.x-from.x)*e+Math.sin(t*13)*1.6,y:from.y+(hov.y-from.y)*e+Math.sin(t*11)*1.6};
+  for(const[w,key]of[[NCM.scr1+1.3,'hb1'],[NCM.scr1+2.0,'hb2']])if(lt>w&&!st[key]){st[key]=1;try{tone(52,.4,'sine',.4,38);tone(104,.12,'sine',.08)}catch(e){}}}
+ // 4) it snaps its fingers; a bucket of white chalk-like ink appears out of nowhere
+ const bx=VW*(st.port?.74:.8),by=VH*.9,bs=st.port?.8:1,btop={x:bx-4,y:by-70*bs-12};
+ if(lt>=NCM.snap0&&lt<NCM.dip0){tip={x:hov.x+Math.sin(t*2)*4,y:hov.y};pose=lt>NCM.snap0+.5?'snapped':'snap';if(lt>NCM.snap0+.5&&!st.snp){st.snp=1;ncSnd('snap');for(let k=0;k<10;k++)st.tp.push({x:hov.x+40,y:hov.y+30,vx:(Math.random()-.5)*220,vy:(Math.random()-.5)*220,l:.4,c:'#fff',r:2})}}
+ if(lt>=NCM.snap0+.7){const a=Math.min(1,(lt-NCM.snap0-.7)/.3);if(!st.bk){st.bk=1;ncSnd('bucket');for(let k=0;k<40;k++)st.tp.push({x:bx+(Math.random()-.5)*90,y:by-40-Math.random()*40,vx:(Math.random()-.5)*90,vy:-30-Math.random()*60,l:1.4,c:'rgba(240,238,230,.8)',r:3,g:20})}
+  ncInkBucket(tg,bx,by,bs*(lt<NCM.snap0+1?.6+.4*a:1),a,st)}
+ // 5) the claw dips in, comes out dripping white, and draws its smiling face stroke by stroke — going back for more ink when it runs low
+ const fx=VW/2,fy=VH*.45,S0=Math.min(VW*1.05,VH*1.55),L=ncChalkFace(fx,fy,S0,.35),L2=NCM.ORDER.map(i=>L[i]).filter(Boolean);
+ if(!st.plan||st.plan.VW!==VW)st.plan=Object.assign(ncMonPlan(st,L2,btop,hov),{VW});const PL=st.plan;let drawn=0,act=null;
+ if(lt>=NCM.dip0){for(const a of PL.P){if(lt>=a.t0&&lt<a.t1){act=a;break}}
+  for(const a of PL.P)if(a.k=='draw'&&lt>=a.t1)drawn=Math.max(drawn,a.from+a.len);
+  if(act){const k=(lt-act.t0)/act.d;
+   if(act.k=='move'){const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;tip={x:act.a.x+(act.b.x-act.a.x)*e,y:act.a.y+(act.b.y-act.a.y)*e-Math.sin(k*Math.PI)*Math.min(40,Math.hypot(act.b.x-act.a.x,act.b.y-act.a.y)*.15)}}
+   else if(act.k=='dip'){const dep=k<.3?k/.3:k<.65?1:k<.85?1-(k-.65)/.2:0;tip={x:btop.x+(k>.85?Math.sin((k-.85)*60)*3:0),y:btop.y+dep*44*bs};if(k>.25&&act.dp!==1){act.dp=1;st.rip.push(lt,lt+.25);ncSnd('dip');for(let q=0;q<24;q++)st.tp.push({x:btop.x+(Math.random()-.5)*40,y:btop.y+12,vx:(Math.random()-.5)*90,vy:-60-Math.random()*90,l:1,c:'rgba(245,243,236,.9)',r:2.5,g:420})}
+    if(k>.65){st.load=1;st.sinceDip=0;if(Math.random()<.25)st.tp.push({x:tip.x,y:tip.y+3,vx:0,vy:20,g:600,l:1,c:'rgba(245,243,236,.95)',r:3})}}
+   else if(act.k=='draw'){drawn=act.from+act.len*k;press=1;if(act.sm!==1){act.sm=1;const p0=L2[act.i][0];st.smu.push({x:p0[0]+(Math.random()-.5)*18,y:p0[1]+(Math.random()-.5)*18,r:16+Math.random()*24,a:.08+Math.random()*.08,ro:Math.random()*3})}}}
+  else if(lt>=PL.P[PL.P.length-1].t1)drawn=1e9}
+ if(lt>=NCM.dip0+.6&&lt<NCM.pend)chalk=st.load>0?1:0;
+ // smudges under the ink
+ for(const m of st.smu){const q=tg.createRadialGradient(m.x,m.y,1,m.x,m.y,m.r);q.addColorStop(0,`rgba(235,233,226,${m.a})`);q.addColorStop(1,'rgba(235,233,226,0)');tg.fillStyle=q;tg.save();tg.translate(m.x,m.y);tg.rotate(m.ro);tg.scale(1.7,.7);tg.translate(-m.x,-m.y);tg.beginPath();tg.arc(m.x,m.y,m.r,0,7);tg.fill();tg.restore()}
+ if(drawn>0){const r=ncChalkDraw(tg,L2,drawn,3);if(act&&act.k=='draw'&&r.tip){tip=r.tip;const prev=st.ptip;const dd=prev?Math.hypot(tip.x-prev.x,tip.y-prev.y):0;st.dd+=dd;st.sinceDip=(st.sinceDip||0)+dd;st.load=Math.max(.18,1-st.sinceDip/(PL.tot*.42));
+   if(Math.random()<.5)ncSnd('chalk');for(let q=0;q<2;q++)st.tp.push({x:tip.x+(Math.random()-.5)*5,y:tip.y,vx:(Math.random()-.5)*20,vy:10+Math.random()*30,l:1.4,c:'rgba(240,238,230,.7)',r:1.4+Math.random()*1.2,g:60});
+   if(st.dd>14+Math.random()*26){st.dd=0;if(Math.random()<.3+.55*st.load&&st.drips.length<110)st.drips.push({x:tip.x+(Math.random()-.5)*3,y:tip.y+2,l:0,m:14+Math.random()*80*st.load+16,v:22+Math.random()*34,w:1.5+Math.random()*2.4*st.load})}}}
+ st.ptip=tip&&press?{x:tip.x,y:tip.y}:null;
+ // once the face is finished it keeps weeping fresh drips from its lines
+ if(lt>=NCM.pend){if((st.hd=(st.hd||0)+dt)>.32){st.hd=0;const p=L2[Math.random()*L2.length|0],q=p[Math.random()*p.length|0];if(st.drips.length<130)st.drips.push({x:q[0]+(Math.random()-.5)*3,y:q[1]+3,l:0,m:12+Math.random()*55,v:12+Math.random()*20,w:1.3+Math.random()*1.8})}
+  // the pupils fill in and stare at the player
+  tg.fillStyle='rgba(245,243,236,.9)';for(const sx of[-1,1]){tg.beginPath();tg.arc(fx+sx*S0*.17,fy-S0*.11,S0*.02,0,7);tg.fill()}}
+ // drips: liquid runs that slow as they thin out, with a bead at the bottom that sometimes lets go
+ tg.lineCap='round';for(const d of st.drips){if(d.l<d.m)d.l+=d.v*dt*(.3+.7*(1-d.l/d.m));else if(!d.f&&Math.random()<.0035){d.f=1;st.tp.push({x:d.x,y:d.y+d.l,vx:0,vy:30,g:520,l:2.2,c:'rgba(245,243,236,.95)',r:2.6,spl:1,ty:Math.min(VH-4,d.y+d.l+20+Math.random()*VH*.25)});if(Math.random()<.5)try{tone(1300,.08,'sine',.03,520)}catch(e){}}
+  const wob=Math.sin(d.x*.3)*1.2;tg.strokeStyle='rgba(242,240,232,.82)';tg.lineWidth=d.w;tg.beginPath();tg.moveTo(d.x,d.y);tg.quadraticCurveTo(d.x+wob,d.y+d.l*.5,d.x,d.y+d.l);tg.stroke();if(!d.f||d.l<d.m){tg.fillStyle='rgba(250,249,244,.95)';tg.beginPath();tg.arc(d.x,d.y+d.l,d.w*.85+.7,0,7);tg.fill()}}
+ // splats where falling drops land
+ tg.fillStyle='rgba(240,238,230,.8)';for(const s of st.spl){tg.beginPath();tg.ellipse(s.x,s.y,s.r,s.r*.55,0,0,7);tg.fill();for(const[ox,oy,rr]of s.b){tg.beginPath();tg.arc(s.x+ox,s.y+oy,rr,0,7);tg.fill()}}
  // 6) the hand slowly withdraws, leaving the face staring at the player
- if(lt>=15.2&&lt<16.8){const k=(lt-15.2)/1.6;tip={x:fx+S0*.42+k*VW*.7,y:fy+S0*.22+k*VH*.5}}
- // chalk dust and sparks on the top layer
- for(const q of st.tp){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=(q.g||0)*dt;q.l-=dt;tg.globalAlpha=Math.max(0,Math.min(1,q.l));tg.fillStyle=q.c;tg.fillRect(q.x-q.r/2,q.y-q.r/2,q.r,q.r)}tg.globalAlpha=1;st.tp=st.tp.filter(q=>q.l>0&&q.y<VH+10);
- NC.rim=st.dark>.6;if(tip)ncHand(tg,tip.x,tip.y,t,VW,VH,press,chalk,pose);
- // 7) an unsettling stillness… then the screen tears and the showcase comes back
- if(lt>=16.8&&lt<18.3){if(!st.qp){st.qp=1;ncWhisper()}if(Math.random()<.04){tg.fillStyle='rgba(4,2,6,.6)';tg.fillRect(0,0,VW,VH)}}
- if(lt>=18.3){const cv2=st.tg.canvas;for(let i=0;i<7;i++){const y=Math.random()*VH,h=6+Math.random()*30,o=(Math.random()-.5)*70;tg.drawImage(cv2,0,y*px,cv2.width,h*px,o,y,VW,h)}if(Math.random()<.5){tg.fillStyle=Math.random()<.5?'rgba(255,0,60,.16)':'rgba(0,255,220,.1)';tg.fillRect(0,0,VW,VH)}if(!st.mfl){st.mfl=1;try{nz(.8,.3,400);tone(70,.8,'square',.08)}catch(e){}}st.shk=6}}
-ncMonster.end=st=>{st.ink=null;st.inkg=null;st.sc=null;st.lastP=null;st.tp=[];st.dark=0;st.mw=st.mfl=st.snp=st.bk=st.dp=st.qp=0;st.mrot=0;try{st.tg.setTransform(1,0,0,1,0,0);st.tg.clearRect(0,0,st.tg.canvas.width,st.tg.canvas.height)}catch(e){}};
+ if(lt>=NCM.pend&&lt<NCM.wd1){const k=(lt-NCM.pend)/(NCM.wd1-NCM.pend),e=k*k,s=PL.end;tip={x:s.x+e*VW*.8,y:s.y+e*VH*.6};chalk=1}
+ // wet ink hanging from the claw, and drops falling from it
+ if(tip&&st.load>.05&&lt>=NCM.dip0+.6&&lt<NCM.wd1){st.hang+=dt*(.5+st.load);if((st.fd+=dt)>(.5-.3*st.load)){st.fd=0;st.tp.push({x:tip.x+(Math.random()-.5)*2,y:tip.y+4,vx:(Math.random()-.5)*14,vy:40,g:620,l:2.5,c:'rgba(245,243,236,.95)',r:2+st.load*1.8,spl:1,ty:Math.min(VH-4,tip.y+30+Math.random()*VH*.3)})}if(st.hang>1){st.hang=0}}
+ // chalk dust, ink drops and sparks on the top layer
+ for(const q of st.tp){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=(q.g||0)*dt;q.l-=dt;if(q.spl&&q.y>=q.ty){q.l=0;if(st.spl.length<140)st.spl.push({x:q.x,y:q.ty,r:q.r*1.3+Math.random()*1.5,b:[...Array(3)].map(()=>[(Math.random()-.5)*q.r*5,(Math.random()-.5)*q.r*2,.6+Math.random()*1.1])})}
+  tg.globalAlpha=Math.max(0,Math.min(1,q.l));tg.fillStyle=q.c;if(q.spl){tg.beginPath();tg.ellipse(q.x,q.y,q.r*.8,q.r*1.2,0,0,7);tg.fill()}else tg.fillRect(q.x-q.r/2,q.y-q.r/2,q.r,q.r)}tg.globalAlpha=1;st.tp=st.tp.filter(q=>q.l>0&&q.y<VH+10);
+ NC.rim=st.dark>.6;if(tip){ncHand(tg,tip.x,tip.y,t,VW,VH,press,chalk,pose);
+  if(st.load>.05&&chalk){const r=1.4+st.hang*2.6;tg.fillStyle='rgba(250,249,244,.95)';tg.beginPath();tg.moveTo(tip.x-1,tip.y);tg.lineTo(tip.x+1,tip.y);tg.lineTo(tip.x+r*.6,tip.y+2+r);tg.arc(tip.x,tip.y+2+r,r,0,Math.PI);tg.closePath();tg.fill()}}
+ // 7) the finished face stays… dripping. Then the screen tears and the showcase comes back
+ if(lt>=NCM.wd1&&lt<NCM.tear){if(!st.qp){st.qp=1;ncWhisper()}if(Math.random()<.025){tg.fillStyle='rgba(4,2,6,.55)';tg.fillRect(0,0,VW,VH)}}
+ if(lt>=NCM.tear){const cv2=st.tg.canvas;for(let i=0;i<7;i++){const y=Math.random()*VH,h=6+Math.random()*30,o=(Math.random()-.5)*70;tg.drawImage(cv2,0,y*px,cv2.width,h*px,o,y,VW,h)}if(Math.random()<.5){tg.fillStyle=Math.random()<.5?'rgba(255,0,60,.16)':'rgba(0,255,220,.1)';tg.fillRect(0,0,VW,VH)}if(!st.mfl){st.mfl=1;try{nz(.8,.3,400);tone(70,.8,'square',.08)}catch(e){}}st.shk=6}}
+ncMonster.end=st=>{st.ink=null;st.inkg=null;st.sc=null;st.lastP=null;st.tp=[];st.dark=0;st.drips=[];st.spl=[];st.smu=[];st.plan=null;st.rip=[];st.load=0;st.hang=0;st.ptip=null;st.mw=st.mfl=st.snp=st.bk=st.qp=st.creak=st.hb1=st.hb2=0;st.mrot=0;try{st.tg.setTransform(1,0,0,1,0,0);st.tg.clearRect(0,0,st.tg.canvas.width,st.tg.canvas.height)}catch(e){}};
+/* ---------- the showcase's own music: one track per shot, played on the showcase clock so it stays in step with the pictures ---------- */
+const m2f=n=>440*Math.pow(2,(n-69)/12);
+function MT(n,d,ty,v,w){const st=NC.st;if(!st||!st.smg||!n)return;try{tone(m2f(n),d,ty,v,0,w||0,st.smg)}catch(e){}}
+function MK(st,v){if(!st.smg)return;try{tone(150,.16,'sine',v||.5,42,0,st.smg)}catch(e){}}
+function MH(st,v){if(!st.smg)return;try{tone(7000+Math.random()*1500,.03,'square',v||.012,0,0,st.smg)}catch(e){}}
+const NCV=()=>{try{return S.mute?0:(+$('#vm').value/100*.3)}catch(e){return .08}};
+function ncMusOn(st){try{if(!AC)return;const n=AC.currentTime;st.smg=AC.createGain();st.smg.gain.setValueAtTime(0,n);st.smg.gain.linearRampToValueAtTime(NCV(),n+.6);st.smg.connect(AC.destination);if(mg){mg.gain.cancelScheduledValues(n);mg.gain.setValueAtTime(mg.gain.value,n);mg.gain.linearRampToValueAtTime(0,n+.5)}st.mk=-1;st.mb=-1}catch(e){}}
+function ncMusOff(st){try{if(!AC)return;const n=AC.currentTime;if(st.smg){const s=st.smg;s.gain.cancelScheduledValues(n);s.gain.setValueAtTime(s.gain.value,n);s.gain.linearRampToValueAtTime(0,n+.5);setTimeout(()=>{try{s.disconnect()}catch(e){}},900);st.smg=null}if(mg){mg.gain.cancelScheduledValues(n);mg.gain.setValueAtTime(0,n);mg.gain.linearRampToValueAtTime(NCV(),n+1.4)}}catch(e){}}
+function ncMusTick(st,f){if(!st.smg||!f||!f.mus)return;const bpm=f.bpm||100,b=Math.floor(st.lt*bpm/30);if(f!==st.mf){st.mf=f;st.mb=-1}if(b!==st.mb){st.mb=b;try{f.mus(st,b,30/bpm)}catch(e){}}}
+const ncCh=(r,min)=>[r,r+(min?3:4),r+7];
+ncChapters.bpm=96;ncChapters.mus=(st,b,e)=>{const bar=b>>3,R=[45,41,48,43][bar%4],mi=bar%4==0;if(b%8==0){MT(R-12,e*7,'sawtooth',.16);ncCh(R+12,mi).forEach(n=>MT(n,e*8,'triangle',.07))}MT(ncCh(R+24,mi)[b%3],e*1.6,'sine',.05);if(b%4==2)MT(R+12,e*.8,'square',.02)};
+ncPursuit.bpm=132;ncPursuit.mus=(st,b,e)=>{const bar=b>>3,R=[50,46,41,48][bar%4];if(st.u<.36){if(b%8==0){ncCh(R+12,1).forEach(n=>MT(n,e*8,'sine',.06));MT(R-12,e*8,'sine',.12)}if(b%4==2)MT(R+31,e*3,'sine',.03);return}
+ MT(b%2?R-12:R-24,e*.9,'sawtooth',.12);MH(st);if(b%4==0)MK(st);if(b%8==3||b%8==6)ncCh(R+12,R!=46&&R!=41).forEach(n=>MT(n,e*.7,'triangle',.05))};
+ncSad.bpm=72;ncSad.mus=(st,b,e)=>{const bar=b>>3;if(st.u<.5){const R=[45,40,41,40][bar%4];if(b%8==0){ncCh(R+12,R!=41).forEach(n=>MT(n,e*8,'sine',.05));MT(R-12,e*8,'sine',.1)}if(b%2==0)MT([76,74,72,71,72,69,71,67][b/2%8],e*2.6,'sine',.06)}
+ else{const R=[48,43,45,41][bar%4];if(b%8==0){ncCh(R+12,R==45).forEach(n=>MT(n,e*8,'triangle',.06));MT(R-12,e*8,'sawtooth',.08)}MT(ncCh(R+24,R==45)[b%3]+(b%6>2?12:0),e*1.2,'sine',.05)}};
+ncTwin.bpm=80;ncTwin.mus=(st,b,e)=>{if(b%8==0)MT(36,e*8,'sawtooth',.1);if(b%2==0)MT(b%4?93:98,e*.25,'square',.015);if(st.u>.45&&b%8==4)[48,51,54].forEach(n=>MT(n,e*4,'triangle',.05))};
+ncMonster.bpm=100;ncMonster.mus=(st,b,e)=>{const lt=st.lt;if(lt>5.8)return;const mel=[69,72,76,74,72,71,69,64];if(lt<NCM.arm0){MT(mel[b%8]+12,e*2,'sine',.07);MT(mel[b%8],e*2,'triangle',.02);if(b%8==0)MT(45,e*8,'sine',.06)}
+ else if(b%2==0){const drop=Math.max(0,lt-NCM.arm0)*1.4;MT(mel[b%8]+12-drop,e*3,'sine',.06*(1-(lt-NCM.arm0)/1.8))}};
+ncXmas.bpm=120;ncXmas.mus=(st,b,e)=>{const J=[[0,76,2],[2,76,2],[4,76,4],[8,76,2],[10,76,2],[12,76,4],[16,76,2],[18,79,2],[20,72,3],[23,74,1],[24,76,8]],p=b%32;for(const[s,n,l]of J)if(s==p)MT(n,e*l*.95,'triangle',.07);MH(st,.008);if(b%4==0)MT(b%8?43:48,e*3,'sine',.12);if(p%8==4)ncCh(60,0).forEach(n=>MT(n,e*2,'sine',.03))};
+ncEnd.bpm=90;ncEnd.mus=(st,b,e)=>{if(b==0){[48,60,64,67,72].forEach(n=>MT(n,e*12,'triangle',.06))}if(b==8)[55,67,71,74,79].forEach(n=>MT(n,e*10,'triangle',.05))};
 /* SHOT 6 — CHRISTMAS: trees, swinging elves, ornaments and snow over the real fighters */
 function ncXmas(g,st){const VW=st.VW,VH=st.VH,t=st.t,u=st.u;const q=g.createLinearGradient(0,0,0,VH);q.addColorStop(0,'#0a1430');q.addColorStop(1,'#1a2a50');g.fillStyle=q;g.fillRect(0,0,VW,VH);g.fillStyle='#e9f0f6';g.fillRect(0,VH*.84,VW,VH);
  const sv=XM.dp;XM.dp=1;const th=Math.min(VH*.6,VW*.42);try{xmTree(g,VW*.16,VH*.86,th,t);xmTree(g,VW*.84,VH*.86,th,t+1.3);XM.tc=null;xmElf(g,VW*.32,VH*.12,90,t,0,'#e2332f');xmElf(g,VW*.68,VH*.12,90,t,2.1,'#2f6ad0');xmGift(g,VW*.28,VH*.86,40,30,'#c8283a','#ffd84a');xmGift(g,VW*.72,VH*.86,34,34,'#3aa85a','#e2332f');xmCane(g,VW*.62,VH*.86,44,.15)}catch(e){}XM.dp=sv;
@@ -13045,7 +13109,7 @@ function ncdbWire(g,cx,cy,k,t,al){/* a real 3D wire figure: rings around a body,
  for(const sx of[-1,1]){const a=[];for(let j=0;j<4;j++)a.push(ring(-142+j*20,6,6,6,sx*(34+j*4)));for(let j=0;j<3;j++)for(let i=0;i<6;i+=2)L.push([a[j]+i,a[j+1]+i]);const l=[];for(let j=0;j<5;j++)l.push(ring(-60+j*15,8,8,6,sx*12));for(let j=0;j<4;j++)for(let i=0;i<6;i+=2)L.push([l[j]+i,l[j+1]+i])}
  const ca=Math.cos(t*1.3),sa=Math.sin(t*1.3),Q=P.map(([x,y,z])=>{const X=x*ca-z*sa,Z=x*sa+z*ca+260;const f=260/Z;return[cx+X*f*k,cy+y*f*k,Z]});
  g.save();g.globalAlpha=al;g.strokeStyle='#5fe6ff';g.lineWidth=1.1;g.beginPath();for(const[a,b]of L){g.moveTo(Q[a][0],Q[a][1]);g.lineTo(Q[b][0],Q[b][1])}g.stroke();g.fillStyle='#bff6ff';for(const q of Q)g.fillRect(q[0]-1,q[1]-1,2,2);g.restore()}
-function ncDCBot(g,st){const VW=st.VW,VH=st.VH,lt=st.lt,t=st.t,dt=st.dt||.016,port=st.port;const D=NC.db||(NC.db={n:0,parts:[],cl:null,snd:{}});
+function ncDCBot(g,st){const VW=st.VW,VH=st.VH,lt=ncdbTime(st.lt),t=st.t,dt=st.dt||.016,port=st.port;const D=NC.db||(NC.db={n:0,parts:[],cl:null,snd:{}});
  if(!D.f){const r=dcbRead(NCDB_TXT);r.spec.id='dcb_ad';r.spec.name='Mighty Volt';D.spec=r.spec;D.f=buildCust(r.spec);D.c=EL[r.spec.el].c}
  const C=D.c,f=D.f,once=(k,fn)=>{if(!D.snd[k]){D.snd[k]=1;try{fn()}catch(e){}}},font=(w,px)=>`${w} ${px}px Rajdhani,'Segoe UI',system-ui,sans-serif`;
  const K=Math.min(VH/560,VW/(port?420:900))*(port?1.05:1.25);
@@ -13110,6 +13174,18 @@ function ncDCBot(g,st){const VW=st.VW,VH=st.VH,lt=st.lt,t=st.t,dt=st.dt||.016,po
  g.globalAlpha=ap(1.1);g.font=font(600,Math.round(fs*.22));g.fillStyle='#e8f0ff';const sub=ncdbWrap(g,'Your character. Your powers. Your fighting style.',VW*.86);sub.forEach((l,i)=>g.fillText(l,cx,VH*.36+fs*1.02+i*fs*.3));
  g.globalAlpha=ap(1.6);g.font=font(700,Math.round(fs*.19));g.fillStyle='#ffd27a';g.fillText('One DC Bot character per profile.',cx,VH*.36+fs*1.02+sub.length*fs*.3+fs*.22);g.globalAlpha=1;once('end',()=>{tone(392,.2,'triangle',.1);tone(523,.25,'triangle',.08);tone(784,.5,'triangle',.08)})}
 ncDCBot.end=()=>{NC.db=null};
+/* pacing: each part of the ad gets time to breathe (typing at a natural speed, a full second per move, longer end titles) */
+const NCDB_OLD=[0,4.9,8.2,10.8,15.6,19.6,22.4],NCDB_LEN=[8.2,4.6,3.6,8.4,5.6,6.0],NCDB_DUR=NCDB_LEN.reduce((a,b)=>a+b,0);
+function ncdbTime(t){let a=0;for(let i=0;i<NCDB_LEN.length;i++){if(t<a+NCDB_LEN[i]||i==NCDB_LEN.length-1)return NCDB_OLD[i]+Math.min(1,(t-a)/NCDB_LEN[i])*(NCDB_OLD[i+1]-NCDB_OLD[i]);a+=NCDB_LEN[i]}return t}
+ncDCBot.bpm=120;ncDCBot.mus=(st,b,e)=>{if(typeof MT!='function')return;const lt=st.lt,bar=b>>3;
+ if(lt<8.2){if(b%8==0){[53,57,60,64].forEach(n=>MT(n,e*8,'sine',.04));MT(41,e*8,'sine',.08)}return}
+ if(lt<12.8){MT(b%2?45:33+(bar%4),e*.8,'sawtooth',.08);MH(st,.008);if(b%8==0)[57,60,64].forEach(n=>MT(n,e*8,'sine',.03));return}
+ if(lt<16.4){MT(60+(b%16),e*.9,'sine',.05);if(b%2==0)MH(st,.01);return}
+ const R=[45,41,48,43][bar%4];
+ if(lt<24.8){if(b%2==0)MK(st,.45);MH(st);MT(b%2?R-12:R-24,e*.9,'sawtooth',.1);if(b%8==3||b%8==6)ncCh(R+12,R==45).forEach(n=>MT(n,e*.7,'triangle',.05));return}
+ if(lt<28.7){if(b%4==0)MK(st,.4);MT(ncCh(R+24,R==45)[b%3]+(b%6>2?12:0),e*.9,'triangle',.05);if(b%8==0)MT(R-12,e*8,'sawtooth',.08);return}
+ if(lt<29.8)return;
+ const D=NC.db||{};if(lt>=30.4&&!D.dcc){D.dcc=1;[45,57,60,64,69].forEach(n=>MT(n,e*20,'triangle',.06))}else if(D.dcc&&b%16==0&&lt>31)[57,60,64].forEach(n=>MT(n,e*12,'sine',.035))};
 const doAct2=doAct;doAct=async function(a,t,c){if(c&&c.t=='asc'){await ascend(a);ruleAfterAct(a);hud();return}const s0=t&&t.stun;const r=await doAct2(a,t,c);if(t&&t.stun&&!s0)t.trapBy=a;return r};
 
 
