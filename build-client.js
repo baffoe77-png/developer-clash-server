@@ -22,6 +22,8 @@ self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;c
  if(u.origin===location.origin&&(u.pathname.startsWith('/api/')||u.pathname.startsWith('/class')||u.pathname.startsWith('/admin')))return;
  if(r.mode==='navigate'){e.respondWith(fetch(r).then(res=>{if(res.ok&&(u.pathname==='/'||u.pathname==='/index.html')){const cp=res.clone();caches.open(V).then(c=>c.put('/',cp))}return res}).catch(()=>caches.match('/',{ignoreSearch:true})));return}
  if(u.hostname==='fonts.googleapis.com'||u.hostname==='fonts.gstatic.com'){e.respondWith(caches.open('dc-fonts').then(c=>c.match(r).then(hit=>hit||fetch(r).then(res=>{c.put(r,res.clone());return res}))));return}
+ /* videos stream straight from the server (byte ranges), never through the offline copy */
+ if(/\.mp4$/.test(u.pathname))return;
  if(u.origin===location.origin)e.respondWith(caches.match(r).then(hit=>hit||fetch(r)));
 });
 `;

@@ -12577,7 +12577,7 @@ function ncPlay(o){return new Promise(res=>{if(document.querySelector('#ncase'))
  let done=0;const fin=(counted)=>{if(done)return;done=1;st.run=0;ncMusOff(st);removeEventListener('resize',fit);removeEventListener('keydown',kd,true);ncGLFree(st);st.ink=null;NC.sn=null;if(counted){S.scW=(S.scW||0)+1;S.sc138=1;save()}d.classList.add('out');setTimeout(()=>{d.remove();res()},380)};
  const kd=e=>{if(e.key=='Escape'&&canSkip){e.preventDefault();fin(false)}};addEventListener('keydown',kd,true);
  if(canSkip){d.querySelector('.ncsk').onclick=()=>fin(false);d.querySelector('.ncoff').onclick=()=>{S.scOff=1;save();fin(false)}}
- const SEG=[ncChapters,ncPursuit,ncSad,ncTwin,ncMonster,ncXmas].concat(typeof ncDCBot=='function'?[ncDCBot]:[],[ncEnd]),DUR=[9.5,11.5,9.5,9.5,NCM.dur,9].concat(typeof ncDCBot=='function'?[NCDB_DUR]:[],[5]);
+ const SEG=[ncChapters,(typeof ncPursuitV=='function'&&!svdOff()?ncPursuitV:ncPursuit),ncSad,ncTwin,ncMonster,ncXmas].concat(typeof ncDCBot=='function'?[ncDCBot]:[],[ncEnd]),DUR=[9.5,(typeof ncPursuitV=='function'&&!svdOff()?SVD_A+SVD_LEN:11.5),9.5,9.5,NCM.dur,9].concat(typeof ncDCBot=='function'?[NCDB_DUR]:[],[5]);
  const frame=now=>{if(!st.run)return;requestAnimationFrame(frame);const dt=Math.min(.05,(now-st.last)/1000);st.last=now;if(document.hidden)return;st.t+=dt;
   let acc=0,k=0;for(;k<SEG.length;k++){if(st.t<acc+DUR[k])break;acc+=DUR[k]}if(k>=SEG.length){fin(true);return}
   if(k!==st.seg){if(SEG[st.seg]&&SEG[st.seg].end)SEG[st.seg].end(st);st.seg=k;st.flash=.5;st.wipe=1;st.parts=[];st.gls=null;ncHit(k);d.querySelectorAll('.ncdots i').forEach((x,i)=>x.className=i<=Math.min(k,SEG.length-2)&&k<SEG.length-1?'on':'')}
@@ -13186,6 +13186,53 @@ ncDCBot.bpm=120;ncDCBot.mus=(st,b,e)=>{if(typeof MT!='function')return;const lt=
  if(lt<28.7){if(b%4==0)MK(st,.4);MT(ncCh(R+24,R==45)[b%3]+(b%6>2?12:0),e*.9,'triangle',.05);if(b%8==0)MT(R-12,e*8,'sawtooth',.08);return}
  if(lt<29.8)return;
  const D=NC.db||{};if(lt>=30.4&&!D.dcc){D.dcc=1;[45,57,60,64,69].forEach(n=>MT(n,e*20,'triangle',.06))}else if(D.dcc&&b%16==0&&lt>31)[57,60,64].forEach(n=>MT(n,e*12,'sine',.035))};
+// ===== m141: "Samuel vs Doku: The Creator" — Samuel's own animated short, shown in the What's New showcase right BEFORE
+// THE PURSUIT OF DOKU: the fight plays full-screen first, then the pursuit shot follows as its aftermath.
+// The showcase clock follows the video while it plays, so music, dots and the next shot stay in step even if it buffers.
+const SVD_SRC='assets/video/samuel_vs_doku_the_creator.mp4',SVD_LEN=163.8,SVD_A=11.5; // SVD_A = the length of the pursuit shot after the video
+function svdOff(){try{return sessionStorage.getItem('dcsvd_skip')=='1'}catch(e){return false}}
+async function svdSource(prog){// the server streams the .mp4; hosts that can't serve video get the same bytes as base64 text
+ const ok=await new Promise(r=>{const v=document.createElement('video');v.preload='metadata';v.muted=true;let done=0;const fin=x=>{if(done)return;done=1;v.removeAttribute('src');try{v.load()}catch(e){}r(x)};v.onloadedmetadata=()=>fin(1);v.onerror=()=>fin(0);setTimeout(()=>fin(0),7000);v.src=SVD_SRC});
+ if(ok)return SVD_SRC;try{const t=await fetch(SVD_SRC+'.b64.txt');if(!t.ok)return null;const rd=t.body.getReader(),dc=new TextDecoder('latin1'),parts=[];let rest='',n=0;
+  const dec=x=>{const b=atob(x),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);parts.push(a)};
+  for(;;){const{done,value}=await rd.read();if(done)break;n+=value.length;prog&&prog(n);rest+=dc.decode(value,{stream:true}).replace(/\s+/g,'');const k=rest.length&~3;if(k){const h=rest.slice(0,k);if(!h.includes('=')){dec(h);rest=rest.slice(k)}}}
+  if(rest)dec(rest);return URL.createObjectURL(new Blob(parts,{type:'video/mp4'}))}catch(e){return null}}
+const svdVol=()=>{try{return S.mute?0:Math.min(1,(+$('#vm').value||50)/100*1.6)}catch(e){return .8}};
+const svdMus=(st,to,d)=>{try{if(st&&st.smg&&AC){const n=AC.currentTime,p=st.smg.gain;p.cancelScheduledValues(n);p.setValueAtTime(p.value,n);p.linearRampToValueAtTime(to,n+d)}}catch(e){}};
+/* the video first, then the pursuit shot */
+function ncPursuitV(g,st){const lt=st.lt,V=NC.svd,dt=st.dt||.016;
+ if(lt>=SVD_LEN){if(V&&!V.off){V.off=1;try{V.v.pause()}catch(e){}V.el.classList.remove('on');V.snd.hidden=true;svdMus(st,(typeof NCV=='function'?NCV():.08),.8);st.flash=.4}
+  const u0=st.u;st.lt=lt-SVD_LEN;st.u=Math.min(1,st.lt/SVD_A);try{ncPursuit(g,st)}finally{st.lt=lt;st.u=u0}return}
+ // the video sits above the canvases (below the skip bar and dots); the canvas behind stays black
+ st.gls=null;g.fillStyle='#000';g.fillRect(0,0,st.VW,st.VH);const go=()=>{st.t+=SVD_LEN+.001-lt};
+ if(!V||V.fail){go();return}const v=V.v;if(!V.mut){V.mut=1;svdMus(st,0,.4)}
+ if(!V.started&&V.ready){V.started=1;v.currentTime=0;v.volume=svdVol();v.muted=svdVol()==0;V.el.classList.add('on');
+  v.play().catch(()=>{v.muted=true;V.snd.hidden=false;v.play().catch(()=>{V.fail=1})})}
+ if(!V.started){// still downloading: hold the clock, show progress, and give up only when nothing has arrived for a while
+  st.t-=lt;if(V.got!==V.g0){V.g0=V.got;V.wait=0}V.wait=(V.wait||0)+dt;g.fillStyle='rgba(180,220,255,.8)';g.font='700 18px Rajdhani,system-ui';g.textAlign='center';g.fillText('Loading the fight…'+(V.got?' '+(V.got/1048576).toFixed(0)+' MB':''),st.VW/2,st.VH/2);if(V.wait>12)V.fail=1;return}
+ if(v.ended){go();return}
+ if(v.duration&&v.currentTime>v.duration-.5)V.el.classList.remove('on');
+ // a connection that dies mid-video never traps the player; a video paused by the phone starts again
+ if(v.currentTime===V.lastT){V.stuck=(V.stuck||0)+dt;if(v.paused&&V.stuck>1&&!V.re){V.re=1;v.play().catch(()=>{})}if(V.stuck>15){V.fail=1;return}}else{V.stuck=0;V.re=0;V.lastT=v.currentTime}
+ st.t+=Math.min(SVD_LEN-.05,v.currentTime)-lt; // lock the showcase clock to the video
+ if(!v.muted)v.volume=svdVol()}
+ncPursuitV.bpm=ncPursuit.bpm;ncPursuitV.mus=(st,b,e)=>{const l=st.lt-SVD_LEN;if(l<0||!ncPursuit.mus)return;const u0=st.u;st.u=Math.min(1,l/SVD_A);try{ncPursuit.mus(st,b,e)}finally{st.u=u0}};
+ncPursuitV.end=st=>{try{ncPursuit.end&&ncPursuit.end(st)}catch(e){}const V=NC.svd;if(V){try{V.v.pause()}catch(e){}V.el.classList.remove('on');V.snd.hidden=true;if(V.mut&&!V.off)svdMus(st,(typeof NCV=='function'?NCV():.08),.8)}};
+/* hook the video into each showcase run */
+{const np=ncPlay;ncPlay=function(){const p=np.apply(this,arguments);try{const st=NC.st,d=st&&st.d;if(d&&!svdOff()){
+  const el=document.createElement('div');el.className='ncvid';el.innerHTML='<video playsinline webkit-playsinline preload="auto" aria-label="Samuel vs Doku, The Creator, animated short"></video><button class="ncvsnd" hidden>🔊 Tap for sound</button>';d.querySelector('.nc2d').after(el);
+  const V={el,v:el.querySelector('video'),snd:el.querySelector('.ncvsnd'),ready:0,started:0,fail:0};NC.svd=V;
+  V.snd.onclick=e=>{e.stopPropagation();V.v.muted=false;V.v.volume=svdVol();V.snd.hidden=true;V.v.play().catch(()=>{})};
+  svdSource(n=>{V.got=n}).then(src=>{if(NC.svd!==V)return;if(!src){V.fail=1;return}if(src.startsWith('blob:'))V.blob=src;V.v.src=src;V.v.oncanplay=()=>{V.ready=1};V.v.onerror=()=>{V.fail=1};try{V.v.load()}catch(e){}});
+  p.then(()=>{try{V.v.pause();V.v.removeAttribute('src');V.v.load()}catch(e){}if(V.blob)URL.revokeObjectURL(V.blob);if(NC.svd===V)NC.svd=null})}}catch(e){}return p}}
+// players who already watched the showcase see it once more, so nobody misses the new video
+(function(){try{if(S.onb&&S.sc138&&!S.sc142&&!S.scOff&&!svdOff())window.NC_AFTER=1}catch(e){}})();
+{const np2=ncPlay;ncPlay=function(){const p=np2.apply(this,arguments);p.then(()=>{try{if(!S.sc142){S.sc142=1;save()}}catch(e){}});return p}}
+(function(){const st=document.createElement('style');st.textContent=`
+#ncase .ncvid{position:absolute;inset:0;z-index:1;background:#000;opacity:0;pointer-events:none;transition:opacity .45s}
+#ncase .ncvid.on{opacity:1;pointer-events:auto}#ncase .ncvid video{width:100%;height:100%;object-fit:contain;background:#000}
+#ncase .ncbar,#ncase .ncdots{z-index:3}
+#ncase .ncvsnd{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));padding:10px 16px;min-height:44px;border-radius:22px;border:1px solid rgba(255,255,255,.4);background:rgba(40,90,220,.85);color:#fff;font:700 15px Rajdhani,system-ui;cursor:pointer}`;document.head.appendChild(st)})();
 const doAct2=doAct;doAct=async function(a,t,c){if(c&&c.t=='asc'){await ascend(a);ruleAfterAct(a);hud();return}const s0=t&&t.stun;const r=await doAct2(a,t,c);if(t&&t.stun&&!s0)t.trapBy=a;return r};
 
 
