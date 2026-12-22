@@ -90,3 +90,4 @@ Only the What's New showcase changed; every other cinematic, intro, animation an
 - Slow connections see "Loading the fight..."; if nothing arrives for 12 seconds, or the video freezes for 15, the showcase moves on. Phones that block sound show a "Tap for sound" button.
 - New file: `public/assets/video/samuel_vs_doku_the_creator.mp4` (23 MB at 720p; the original was 86 MB). The old `samuel_vs_doku.mp4` is no longer used and can be deleted.
 - server.js streams `.mp4` files in pieces (needed by iPhones).
+- Fix: Class Mode's server had switched itself off since the Dec 20 updates (class.js could no longer find the end of the fighter list in the game file). It loads all 25 fighters again.

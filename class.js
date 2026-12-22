@@ -4,7 +4,7 @@
 'use strict';
 const crypto=require('crypto'),fs=require('fs'),path=require('path'),vm=require('vm');
 /* ---------- roster: read the real fighter data out of the built game page ---------- */
-function loadRoster(file){const s=fs.readFileSync(file,'utf8');const a=s.indexOf('const mv='),b=s.indexOf('const F=['),c=s.indexOf('const mk=');if(a<0||b<0||c<0)throw new Error('roster not found in '+file);
+function loadRoster(file){const s=fs.readFileSync(file,'utf8');const a=s.indexOf('const mv='),b=s.indexOf('const F=['),c=(m=>m<0?-1:b+m)(s.slice(b).search(/\n\s*(?:const|let) mk=/));if(a<0||b<0||c<0)throw new Error('roster not found in '+file);
  const code=s.slice(a,s.indexOf('\n',a))+'\n'+s.slice(b,c)+'\nthis.F=F;this.mv=mv;this.DCRULE=DCRULE;this.XFP=XFP;this.SCR=SCR;this.XFSTAGE2=XFSTAGE2;this.EYE=EYE;';const ctx={};vm.runInNewContext(code,ctx,{timeout:1000});
  /* Doku's Plague Doctor moves (added by the client module m92 at runtime) — same order as the client so move numbers match */
  {const d=ctx.F.find(x=>x.id=='doku');if(d&&ctx.mv&&!d.sp.some(m=>m.k=='dk_slam'))d.sp.push(ctx.mv('Plague Staff Slam',30,2.6,'#9d3','dk_slam',{xo:1,ic:'🦯'}),ctx.mv("The Doctor's Curse",35,1.4,'#9d3','dk_curse',{xo:1,ic:'☁️'}),ctx.mv('Doctor! Doctor!',100,4.8,'#9d3','dk_doctor',{xo:1,big:1,ic:'🩺'}))}
