@@ -91,3 +91,31 @@ Only the What's New showcase changed; every other cinematic, intro, animation an
 - New file: `public/assets/video/samuel_vs_doku_the_creator.mp4` (23 MB at 720p; the original was 86 MB). The old `samuel_vs_doku.mp4` is no longer used and can be deleted.
 - server.js streams `.mp4` files in pieces (needed by iPhones).
 - Fix: Class Mode's server had switched itself off since the Dec 20 updates (class.js could no longer find the end of the fighter list in the game file). It loads all 25 fighters again.
+
+## Dec 22 — Adventure Mode overhaul
+- **People and creatures.** The photo-style people are gone (Rocketbox files are no longer used or shipped). Heroes, townsfolk, bosses, wolves, yetis, golems, scorpions, shades, slimes, stalkers and the giant living armour are all new fantasy models. New armour: engraved plate, chain, leather, capes with moving cloth.
+- **The land.** Rolling ground, rivers, waterfalls, mountains, paths and new forests on Earth. Far places load as you walk toward them.
+- **The Royal Castle.** Gate, courtyard, great hall, towers, stairs, wall walks, dungeon and hidden rooms, all walkable.
+- **Buildings.** Homes, inn, smith, shops, academy, abbey, fortress, watchtower, temple, tomb, arena, harbour and city wall have real doors, floors, stairs, furniture and people inside.
+- **Five caves**, each with its own look, people, secrets and enemies: Crystal, Frost, Shadow, Ember and the Waterfall Grotto. Bosses: Crystal Guardian, Frost King, Whisper Queen and Lord Cinder.
+- **Flying** has weight and speed: banking, dives, boosts, landing, wind and light trails. Cave roofs stop you.
+- **Adventure film.** Plays once for each save, can be skipped, and can be replayed from the Adventure book. Everything in it is a real place in the game.
+- **Fight effects.** Real rocks, glowing magic orbs, crystal spikes, and danger circles that follow the ground. The fight camera finds open space inside caves.
+- **Speed.** Three detail levels for trees and props, far places load late, lighter props on phones, and the server now compresses files (gzip) and lets browsers reuse them.
+- Kept: every quest, spell, ability, boss, mode and save.
+- New assets are free to use: Quaternius characters and Poly Haven props (both CC0). See public/assets/CREDITS.txt.
+- **The other seven planets** are rebuilt the same way: about 38 new places (an ice palace and frozen temple on Cryon, a lava temple and forge on Infernia, a data tower, factory and core on Cyberion, ruins, altar and huts on Umbra, a sanctum, library and throne on Celestia, a citadel and factory on Titan Prime, and the strange halls of the Unknown), with doors, floors, stairs, furniture, people, books and loot; mountains around every world, matching trees, and a new Glacier Cave on Cryon.
+- Known limit: speed was only measured on a computer without a graphics card. It has not been measured on real phones.
+
+## Dec 22 (night) — Boss, Doku and cinematic fixes
+- **Camera.** The picture can no longer slide into a corner or stay there. Every fight and cinematic now follows one rule: the picture always fills the stage, and it always comes back to the normal view on your turn. Big bosses are framed by their real height, so their faces are in the shot.
+- **Cinematics on every screen.** Boss intros, the Brothers merging, power evolutions, the Doku fights, the Blade Doctor escape, hunts and Christmas boss intros now play centered and as large as the screen allows, on phones (upright and sideways), tablets and computers, even if the phone is turned during the scene. The dialogue sits with the picture, and the game underneath can't be tapped.
+- **Brothers of Oblivion.** Leaving a boss fight now really ends it: its turns, timers, sounds, transformations, damage rules and effects stop, and nothing carries over into the next match. A boss that isn't on the stage can't act.
+- **One cleanup everywhere.** It runs whenever you move between matches, bosses, cinematics, Adventure Mode, Class Mode, the tutorial, What's New and the menus. Anything that was still waiting from the old match can never wake up in the new one.
+- **What's New: "SAMUEL, WANT TO FINISH THE FIGHT?"** (the opening of Part Two). Right after the DC Bot advert the show is interrupted: Samuel strikes in on the left, Doku forms out of smoke on the right, and his staff builds itself in his hand. The screen darkens, the names and the question appear, and the show waits for the player to press FINISH THE FIGHT. Then the words grow with every line while the crowd chants louder and louder, until it cuts to silence and the Part Two video begins. It works with touch, mouse and keyboard, and goes on by itself after 45 seconds.
+- **Part Two is in.** Samuel's film (4 min 1 s, with its own sound) plays full-screen straight after the silence, at its own speed, then the show ends as before. If it can't be loaded, the show simply moves on. Players who already watched the showcase see it once more.
+- New file: `public/assets/video/part_two_samuel.mp4` (720p; the original was 132 MB at 1080p).
+- **Fast forward.** Every player can speed up the whole show with one button: normal, 2×, 4×, and back to normal. It covers the scenes and both films, and voices keep their real pitch. The show is about 9 minutes long at normal speed.
+- **Skip Part Two.** From the FINISH THE FIGHT question to the end of the second film, every player has a button that skips just that part. The first film has no skip button of its own. Skipping the whole show still unlocks after 3 watches.
+- Small fixes: the corrupted Doku's red eyes are on his face again; the crescent moon effect no longer cuts a black hole in the picture; the bosses' health tags sit inside the picture instead of over the buttons.
+- Kept: every character, ability, transformation, story and save. No cinematic was sped up or cut.

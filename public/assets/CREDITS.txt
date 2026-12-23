@@ -1,8 +1,16 @@
 Textures, sky and plant models from Poly Haven (https://polyhaven.com) — CC0 (public domain):
 knotted_pine_bark, aerial_grass_rock, brown_mud_leaves_01, rock_face, snow_02, kloofendal_48d_partly_cloudy_puresky, fern_02, celandine_01, fir_sapling (rendered into fir_frond.png).
 
-people/ — Microsoft Rocketbox avatar library (https://github.com/microsoft/Microsoft-Rocketbox), MIT License, Copyright (c) 2020 Microsoft.
-  Avatars used: Male_Adult_04, 06, 09, 12, 16; Female_Adult_01, 08, 17. Converted (FBX -> compact .bin/.json), textures resized, recolour masks added.
+fc/ (people, hair, clothes, animations) — Quaternius (https://quaternius.com), CC0 (public domain): Universal Base Characters, Modular Character Outfits - Fantasy,
+  Universal Animation Library 1 and 2. Bodies refitted, packed and retextured for this game. Armor, helmets, capes, hats, robes, sports kits, hair shapes and symbols were made for this game.
+wb/ (castle, houses, towers, caves, creatures) — made for this game. House walls, roofs, doors and small wooden parts come from Quaternius "Medieval Village MegaKit" (CC0).
+kc/ (furniture, statues, chests and stone/wood/metal surfaces) — Poly Haven (https://polyhaven.com), CC0: ArmChair_01, Chandelier_01, GothicBed_01, GothicCabinet_01, GothicCommode_01, WoodenChair_01,
+  WoodenTable_01, antique_estoc, brass_candleholders, brass_goblets, brass_vase_01, bull_head, carved_wooden_plate, dining_chair_02, dining_table, fancy_picture_frame_01, gothic_coffee_table, gothic_statue,
+  horse_statue_01, kite_shield, lantern_chandelier_01, large_castle_door, large_iron_gate, lion_head, marble_bust_01, ornate_medieval_mace, ornate_mirror_01, ornate_war_hammer, painted_wooden_bench,
+  rock_07, rock_09, stone_01, stone_fire_pit, treasure_chest, vintage_grandfather_clock_01, wicker_basket_01, wine_barrel_01, wine_bottles_01, wooden_bookshelf_worn, wooden_bucket_01, wooden_candlestick,
+  wooden_crate_01, wooden_lantern_01 and surface textures. Resized and simplified.
 
 pg_<planet>.jpg — Poly Haven (CC0) ground textures, converted to greyscale detail: aerial_rocks_02 (Infernia), asphalt_02 (Cyberion), forest_leaves_02 (Umbra), rocky_trail (Titan Prime), mud_cracked_dry_03 (Unknown).
 bd_wood/bd_wall/bd_roof.jpg — Poly Haven (CC0): weathered_planks, rough_plaster_brick, roof_slates_02 (greyscale detail for buildings).
+
+FINISH THE FIGHT crowd (What's New) — the chanting voices were made with Piper text-to-speech and its LibriTTS voice model. LibriTTS (https://www.openslr.org/60/) by H. Zen and others, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed: many voices layered, retimed and mixed with stomps, claps and echo made for this game. No real person was recorded for it.
