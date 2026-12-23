@@ -119,3 +119,16 @@ Only the What's New showcase changed; every other cinematic, intro, animation an
 - **Skip Part Two.** From the FINISH THE FIGHT question to the end of the second film, every player has a button that skips just that part. The first film has no skip button of its own. Skipping the whole show still unlocks after 3 watches.
 - Small fixes: the corrupted Doku's red eyes are on his face again; the crescent moon effect no longer cuts a black hole in the picture; the bosses' health tags sit inside the picture instead of over the buttons.
 - Kept: every character, ability, transformation, story and save. No cinematic was sped up or cut.
+
+## Claude Update — W A S D everywhere, and the F&B part of the intro (Dec 23)
+- **W A S D works in Adventure Mode again.** After the Adventure intro film the game kept listening to an old set of keys, so the keyboard did nothing. Fixed.
+- **Simple W A S D buttons on phones** in Adventure Mode and in both Chapters. Slide a finger between the keys; W with A or D goes diagonally. In Adventure Mode a small button switches between W A S D and the joystick, and the game remembers the choice.
+- **You can walk while people talk** in the Chapters. E, Enter or a tap goes to the next line. S ducks and drops off ledges in Chapter 1; A and D now move you in Chapter 2.
+- **Chapter 1 can be finished by everyone.** Two jungle logs were too tall to jump from the ground, so Samuel jumps higher now. A creature hit from far away could drift off forever and the fight never ended; creatures you outrun or knock far away now give up.
+- **Message boxes no longer trap you.** In Adventure Mode a movement key closes a message with one button.
+- **Walking speed is the same on slow and fast devices.** A key held while the window loses focus no longer sticks, and the game says so when it needs a click before it can hear the keyboard.
+- **F&B in the opening intro is now a film of the real game** (54 seconds, public/assets/video/fb_intro.mp4). It used to run two 3D stadiums on top of the whole Adventure world and could come out white. If the film can't load, the live 3D scene plays and is watched; a white or lost picture is replaced by a title card.
+- **Open-world boss fights:** when a wall comes between the camera and the hero, the camera steps to the side or up instead of losing him.
+- Two chapter notices no longer open on top of each other, and they stay out of intros and films.
+- Upright phones: the RUN, DASH, JUMP and TALK buttons no longer cover the movement controls.
+
