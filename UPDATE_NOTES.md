@@ -168,3 +168,12 @@ Only the What's New showcase changed; every other cinematic, intro, animation an
 - Horses and the Messenger have soft ground shadows on every graphics level. Letters always show their real handwriting, even on a slow connection. A horse that stands in the way no longer hides the prompt for a letter, a person or a thing.
 - Fix: short black flash when the resolution changed (already online since Dec 23 night).
 - Tests: dkquest.py plays the whole quest by its buttons (both endings), planets.py checks Messenger and horses on all worlds, adv_online_test 15/15.
+
+## Dec 24 (2) — Magic Orb, skill points and guidance for new players (request: SKILL_POINTS_REQUEST.txt)
+- Magic Orb button works again. It sat in a layer that lets every tap through (#advhud, pointer-events none). The Friends button under it had the same fault.
+- One kind of point. Skill points and magic points are the same now, no point was lost. Sources: level up, magic level up, quests, bosses, letters, training.
+- New window (m174): tabs Strength, Abilities, Flight. Every upgrade says in plain words what it does and shows the value now and next. Orb, P key, Esc / P closes.
+- The number of unspent points stands beside the orb. New points show as "+1 point" for a moment.
+- Guide for the first point: the orb glows and pulses, a message points to it, the buttons glow, two good first choices are marked. Ends with the first spent point. Starts after the magic training. Heroes that have already spent points do not see it.
+- Every upgrade counts in the 3D battles (before, only attack and health did): energy, transformation, all passive skills, Overdrive, Cataclysm, Awakening, and the five learned moves with their own buttons (keys 1 to 5): orb, beam, rain, barrage, Secret Art.
+- Small fixes: damage numbers no longer flash in the corner; Esc no longer leaves the window open while the hero walks.
