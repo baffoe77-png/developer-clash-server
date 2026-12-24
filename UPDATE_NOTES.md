@@ -132,3 +132,24 @@ Only the What's New showcase changed; every other cinematic, intro, animation an
 - Two chapter notices no longer open on top of each other, and they stay out of intros and films.
 - Upright phones: the RUN, DASH, JUMP and TALK buttons no longer cover the movement controls.
 
+
+## Dec 23 evening — F&B, Adventure Mode and Performance Overhaul
+**F&B (basketball + football)**
+- Rebuilt basketball: bigger hoop, a net that moves, and a ball that really hits the rim, the glass, arms and the floor. Ten dunk styles and six layups, picked by how you come in. New dribbles, crossovers, jump shots, chest / bounce / lob passes, alley-oops, blocks and steals.
+- Rebuilt football: a real egg-shaped spinning ball, wind-up throws (hold for a bullet), diving and jumping catches, tipped balls, tackles with falls, side-steps, spins, hurdles and stiff arms, blocking, kicks that can hit the posts, touchdown celebrations. The deep defender now keeps receivers in front of him.
+- Six power moves instead of character names: Lightning Dash, Gravity Jump, Precision Shot, Wind Boost, Power Throw, Shadow Step. Each has its own icon, animation, effect and cooldown. They help, but don't win the play for you (Shadow Step fools only the two closest defenders).
+- New cameras, arenas, shirt numbers, crowd that jumps, touch buttons that change with the play. All lessons and drills were redone for the new moves.
+- The F&B part of the intro was filmed again with the new game.
+
+**Adventure Mode**
+- New opening: heroes flying, close-ups of their faces, no loading glitches or pop-in, flight to Cryon and Infernia.
+- Cryon and Infernia got their own ground, plants, buildings and foundations. No merged buildings, nothing floating or stuck in the ground.
+- Take-off in four stages (wind, energy, absorbed glow, launch) instead of the circle. Three landings: slow, normal and hard.
+- Travel between planets loads the next planet on the way, lands in the right place and gives the controls straight back. The old planet is removed from memory.
+- The round watchtowers can now be climbed: the stairs were turned the wrong way before.
+
+**Speed**
+- One graphics setting with five choices: AUTO (adapts by itself), LOW, MEDIUM, HIGH, ULTRA — in Accessibility, the Adventure Book and the F&B pause menu.
+- Found and fixed the real causes of lag: glass on weapons made the whole world draw twice; the sky reflection was rebuilt every 20 seconds without freeing the old one; old planets left pictures in memory; menus kept drawing behind the 3D games.
+- Far plants, rocks and people use lighter versions, things behind buildings are not drawn, the crowd jumps on the graphics chip, and the sharpness adapts when a device gets slow.
+- If a file fails to load because of a bad connection, the game tries again instead of showing simple figures.
