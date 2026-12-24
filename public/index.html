@@ -15680,7 +15680,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>.gq5{display:grid;grid-temp
 {const p0=sp3Pause;sp3Pause=function(G){const r=p0.apply(this,arguments);try{const b=G.ui.querySelector('#sp3r');if(b){const w=document.createElement('div');w.className='gqwrap';w.style.margin='10px 0';w.innerHTML=gfxRow();b.before(w);gfxBind(w)}}catch(e){}return r}}
 /* ---------- adaptive resolution: measure the real time between pictures, change the sharpness in small steps ---------- */
 const GRS=[1,.9,.8,.7,.6,.52];
-function gaRes(){const R=ADV.R;if(R&&R.__pr){const p=Math.max(.45,R.__pr*GA.rs);if(Math.abs(R.getPixelRatio()-p)>.01){R.setPixelRatio(p);advSize()}}const G=SP3.g;if(G&&G.on&&G.R&&G.pr0){const p=Math.max(.45,G.pr0*GA.rs);if(Math.abs(G.R.getPixelRatio()-p)>.01){G.R.setPixelRatio(p);G.rs()}}}
+function gaRes(){GA.pend=1}
+function gaResNow(){GA.pend=0;const R=ADV.R;if(R&&R.__pr){const p=Math.max(.45,R.__pr*GA.rs);if(Math.abs(R.getPixelRatio()-p)>.01){R.setPixelRatio(p);advSize()}}const G=SP3.g;if(G&&G.on&&G.R&&G.pr0){const p=Math.max(.45,G.pr0*GA.rs);if(Math.abs(G.R.getPixelRatio()-p)>.01){G.R.setPixelRatio(p);G.rs()}}}
 const GM={t:0,L:[],c:0,hold:0,up:0,block:0,flat:0};
 function gaFrame(cpu){const n=performance.now(),d=n-GM.t;GM.t=n;if(document.hidden||d>400||d<3){return}GM.L.push(d);GM.c+=cpu||0;if(GM.L.length<50)return;const L=GM.L.slice().sort((a,b)=>a-b),m=L[L.length>>1],hi=L[Math.floor(L.length*.85)],c=GM.c/L.length;GM.L=[];GM.c=0;GA.ms=m;GA.cpu=c;GA.fps=Math.round(1000/m);if(S.noAutoGfx)return;if(n<GM.hold)return;const i=GRS.indexOf(GA.rs)<0?0:GRS.indexOf(GA.rs),phone=PHONE(),bad=phone?24.5:20.5,mini=gfxMode()=='auto'?5:gfxMode()=='low'?5:3;
  if(m>bad||hi>bad*1.7){GM.good=0;/* fewer pixels do not help when the processor (or a 30 fps screen) is the limit */if(GM.try&&GM.try.m&&m>GM.try.m*.95){GM.flat++}else GM.flat=0;if(GM.flat>=2){if(!GM.gave){GM.gave=1;GA.rs=GM.try.rs0;gaRes()}if(GA.tier<3&&c>m*.45){GA.tier++;GM.hold=n+4000}else GM.hold=n+30000;return}
@@ -15688,12 +15689,12 @@ function gaFrame(cpu){const n=performance.now(),d=n-GM.t;GM.t=n;if(document.hidd
   else if(GA.tier<3){GA.tier++;GM.hold=n+2500}else if(gfxMode()=='auto'&&m>33&&!GM.low){/* still heavy: remember a lower level for the next area */GM.low=1;const k=GQK.indexOf(gaLvl());if(k>0){S.gaq={g:gaGpu(),l:GQK[k-1]};GA.lv=null;save();if(ADV.on&&ADV.view=='world')advBanner('⚙ GRAPHICS: '+GQN[GQK[k-1]],'Set for smoother play from the next area',2200)}}return}
  GM.flat=0;GM.try=null;if(m<17.6&&hi<21){GM.good=(GM.good||0)+1;const wait=n-(GM.lastDn||0)<20000?14:n-(GM.lastDn||0)<60000?8:4;if(GM.good>=wait){GM.good=0;if(GA.tier>0){GA.tier--;GM.hold=n+3000}else if(i>0){GA.rs=GRS[i-1];GM.last='up';gaRes();GM.hold=n+2500}}}}
 /* measure the Adventure loop */
-{const l0=advLoop;advLoop=function(n){const a=performance.now();l0.apply(this,arguments);if(ADV.on&&!ADV.paused&&ADV.scene&&ADV.R)gaFrame(performance.now()-a)}}
-{const s0=sp3Step;sp3Step=function(G,dt){const a=performance.now(),r=s0.apply(this,arguments);if(!G.demo&&G.on)gaFrame(performance.now()-a);return r}}
+{const l0=advLoop;advLoop=function(n){if(GA.pend)gaResNow();const a=performance.now();l0.apply(this,arguments);if(ADV.on&&!ADV.paused&&ADV.scene&&ADV.R)gaFrame(performance.now()-a)}}
+{const s0=sp3Step;sp3Step=function(G,dt){if(GA.pend)gaResNow();const a=performance.now(),r=s0.apply(this,arguments);if(!G.demo&&G.on)gaFrame(performance.now()-a);return r}}
 /* the old automatic step-down only keeps its film-look part */
 fxAuto=function(F){if(S.noAutoGfx||!F||!F.ao)return;const off=GA.tier>=1;if(F.ao.enabled===off)F.ao.enabled=!off};
 /* ---------- Adventure renderer ---------- */
-{const r0=advRenderer;advRenderer=function(force){const old=ADV.R;const r=r0.apply(this,arguments);if(old&&old!==ADV.R)try{old.forceContextLoss()}catch(e){}const R=ADV.R;if(R&&!R.__pr){R.__pr=R.getPixelRatio();GA.rs=GRS.includes(GA.rs)?GA.rs:1;if(GA.rs<1)gaRes();gaShadow(R,()=>ADV.scene,()=>advQ().key)}return r}}
+{const r0=advRenderer;advRenderer=function(force){const old=ADV.R;const r=r0.apply(this,arguments);if(old&&old!==ADV.R)try{old.forceContextLoss()}catch(e){}const R=ADV.R;if(R&&!R.__pr){R.__pr=R.getPixelRatio();GA.rs=GRS.includes(GA.rs)?GA.rs:1;if(GA.rs<1)gaResNow();gaShadow(R,()=>ADV.scene,()=>advQ().key)}return r}}
 {const c0=advClose;advClose=function(){const R=ADV.R;const r=c0.apply(this,arguments);if(R)try{R.forceContextLoss()}catch(e){}return r}}
 // shadows are the second most expensive thing in a picture: redraw them every second or third picture, always when the scene changes
 function gaShadow(R,sc,key){if(R.__gs)return;R.__gs=1;const f=R.render.bind(R);let n=0,last=null;R.render=function(s,c){if(R.shadowMap.enabled&&s===sc()&&!R.getRenderTarget()){const k=key(),e=(k=='ultra'||k=='max'?1:k=='high'?2:3)+(GA.tier>=2?2:0);R.shadowMap.autoUpdate=false;if(s!==last||++n%e==0||n<8){R.shadowMap.needsUpdate=true;last=s;if(s!==R.__ls){n=0;R.__ls=s}}}return f(s,c)}}
