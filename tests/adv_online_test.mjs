@@ -12,6 +12,8 @@ const bj=A.msgs.find(m=>m.t==='join');ok(bj&&!('evil' in bj.hero),'hero fields s
 B.w.send(JSON.stringify({t:'pos',x:12.5,y:3,z:-7,ry:1,fly:1,sp:1}));await sleep(300);
 ok(A.msgs.some(m=>m.t==='pos'&&m.id===B.id&&m.x===12.5&&m.fly===1),'position relayed');
 B.w.send(JSON.stringify({t:'pos',x:99999,y:5,z:0}));await sleep(250);ok(A.msgs.filter(m=>m.t==='pos'&&m.id===B.id).pop().x===400,'out-of-range position clamped');
+B.w.send(JSON.stringify({t:'pos',x:1,y:0,z:1,ry:0,sp:1,hv:'friesian',hk:'cryon',cr:1}));await sleep(250);{const m=A.msgs.filter(m=>m.t==='pos'&&m.id===B.id).pop();ok(m.hv==='friesian'&&m.hk==='cryon'&&m.cr===1,'horse, saddle and crow relayed')}
+B.w.send(JSON.stringify({t:'pos',x:1,y:0,z:1,hv:'<img src=x>',hk:{a:1}}));await sleep(250);{const m=A.msgs.filter(m=>m.t==='pos'&&m.id===B.id).pop();ok(m.hv===''&&m.hk==='','bad horse names are dropped')}
 B.w.send(JSON.stringify({t:'emote',e:3}));await sleep(250);ok(A.msgs.some(m=>m.t==='emote'&&m.id===B.id&&m.e===3),'emote relayed');
 for(let i=0;i<60;i++)B.w.send(JSON.stringify({t:'pos',x:i,y:0,z:0}));await sleep(400);const cnt=A.msgs.filter(m=>m.t==='pos'&&m.id===B.id).length;ok(cnt<=26,'flood rate-limited ('+cnt+' relayed)');
 C.w.send(JSON.stringify({t:'planet',planet:'earth'}));await sleep(300);ok(A.msgs.some(m=>m.t==='join'&&m.id===C.id),'planet change joins the new planet');

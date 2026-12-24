@@ -14,3 +14,8 @@ pg_<planet>.jpg — Poly Haven (CC0) ground textures, converted to greyscale det
 bd_wood/bd_wall/bd_roof.jpg — Poly Haven (CC0): weathered_planks, rough_plaster_brick, roof_slates_02 (greyscale detail for buildings).
 
 FINISH THE FIGHT crowd (What's New) — the chanting voices were made with Piper text-to-speech and its LibriTTS voice model. LibriTTS (https://www.openslr.org/60/) by H. Zen and others, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed: many voices layered, retimed and mixed with stomps, claps and echo made for this game. No real person was recorded for it.
+
+hs/ (horses, saddles, crow and bald eagle) — "Bay Horse", "Paint Horse", "Appaloosa Horse", "Palomino Horse", "Arabian Horse", "Friesian Horse", "War Horse", "Western Horse", "Crow" and "Bald Eagle" by vinish.dev, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed: made lighter, saddles fitted to every breed, new coats for other planets, new movements added by code.
+Letter writing — fonts IM Fell English, La Belle Aurore and Pinyon Script, SIL Open Font License 1.1 (https://openfontlicense.org).
+Adventure Mode text — fonts Cinzel, EB Garamond and Oxanium, SIL Open Font License 1.1 (https://openfontlicense.org).
+The letters, the Messenger, Doku's mask and the Mask Tree were made for this game.
