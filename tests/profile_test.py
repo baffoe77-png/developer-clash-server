@@ -25,6 +25,14 @@ db=json.load(open(os.environ.get('DCDB','/tmp/d/db.json')));chk('passwords store
 if key:
     r=a.post(B+'/api/redeem',headers=H,data=json.dumps({'key':key}));chk('A redeems dev key',r.ok and r.json().get('role')=='perm')
     chk('A has dev role',a.get(B+'/api/status').json()['role']=='perm')
+    # testers: only the permanent developer decides
+    chk('B is no tester',b.get(B+'/api/profile/tester').json()=={'tester':False,'admin':False})
+    chk('B cannot make himself a tester',b.post(B+'/api/profile/tester',headers=H,data=json.dumps({'id':idb,'on':True})).status_code==403)
+    j=a.get(B+'/api/profile/tester').json();chk('the developer sees the list',j['admin'] and any(p['id']==idb and not p['on'] for p in j['list']) and 'pw' not in json.dumps(j))
+    chk('the developer lets B in',a.post(B+'/api/profile/tester',headers=H,data=json.dumps({'id':idb,'on':True})).json().get('on') is True)
+    chk('B is a tester now, and nothing else',b.get(B+'/api/profile/tester').json()=={'tester':True,'admin':False} and b.get(B+'/api/status').json()['role']=='none')
+    chk('strange ids are refused',a.post(B+'/api/profile/tester',headers=H,data=json.dumps({'id':'__proto__','on':True})).status_code==404)
+    a.post(B+'/api/profile/tester',headers=H,data=json.dumps({'id':idb,'on':False}));chk('and can be taken out again',b.get(B+'/api/profile/tester').json()['tester'] is False)
     # same browser switches to Bob: dev must not follow
     a.post(B+'/api/profile/login',headers=H,data=json.dumps({'id':idb,'pw':'banana99'}))
     chk('dev access does not transfer to B',a.get(B+'/api/status').json()['role']=='none')

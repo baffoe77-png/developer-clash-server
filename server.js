@@ -50,6 +50,9 @@ async function profileApi(r,res,p,b,ip){if(!p.startsWith('/api/profile'))return 
   if(!x||!pwCheck(String(b.pw||''),x.pw)){pfailed(k);audit('profile-delete-fail',{id,ip});return J(res,401,{error:'Wrong password.'}),true}
   delete db.profiles[id];for(const t in db.psess)if(db.psess[t].pid===id)delete db.psess[t];for(const t in db.sessions)if(db.sessions[t].pid===id)db.sessions[t].revoked=true;delete db.devices['P'+id];try{fs.unlinkSync(path.join(PDIR,id+'.json'))}catch{}save();audit('profile-delete',{id,ip});
   if(me&&me.id===id)setCookie(res,'dcp','',0);J(res,200,{ok:true});return true}
+ /* who may use the secret testing mode: only the permanent developer decides, profile by profile. The browser is only told yes or no. */
+ if(p=='/api/profile/tester'){const boss=(x=>!!x&&x.role=='perm')(session(r));if(r.method=='GET'){J(res,200,{tester:!!(me&&me.tester),admin:boss,list:boss?Object.entries(db.profiles).map(([id,x])=>({id,name:x.name,on:!!x.tester})):undefined});return true}
+  if(!boss){J(res,403,{error:'Only the developer can do that.'});return true}const x=Object.prototype.hasOwnProperty.call(db.profiles,String(b.id||''))?db.profiles[b.id]:null;if(!x){J(res,404,{error:'Unknown profile.'});return true}if(b.on)x.tester=true;else delete x.tester;save();audit('tester',{id:b.id,on:!!b.on,ip});J(res,200,{ok:true,on:!!x.tester});return true}
  if(!me){J(res,401,{error:'Please unlock your profile first.'});return true}
  const F=path.join(PDIR,me.id+'.json');
  if(p=='/api/profile/rename'&&r.method=='POST'){const n=pname(b.name);if(n.length<2)return J(res,400,{error:'Pick a name with at least 2 letters.'}),true;if(Object.entries(db.profiles).some(([id,x])=>id!==me.id&&x.name.toLowerCase()==n.toLowerCase()))return J(res,409,{error:'That name is taken — pick another one.'}),true;db.profiles[me.id].name=n;save();audit('profile-rename',{id:me.id,ip});J(res,200,{ok:true,name:n});return true}
@@ -131,6 +134,6 @@ const server=http.createServer(async(r,res)=>{hdr(r,res);const u=new URL(r.url,'
   h['Content-Encoding']='gzip';h.Vary='Accept-Encoding';const send=z=>{h['Content-Length']=z.length;res.writeHead(200,h);res.end(r.method=='HEAD'?undefined:z)},c=GZ.get(full);if(c&&c.tag===tag)return send(c.z);zlib.gzip(d,{level:6},(er,z)=>{if(er){delete h['Content-Encoding'];res.writeHead(200,h);return res.end(d)}GZ.set(full,{tag,z});send(z)})})});
 /* Class Mode multiplayer (WebSockets on /class, same origin so dev sessions are recognised) */
 let CLS=null;try{CLS=require('./class.js').createAPI({page:path.join(__dirname,'public','index.html'),getRole:r=>{const s=session(r);return s?s.role:'none'},sessKey:sessKeyOf,endSession:k=>{const ok=endDevSession(k,'class-revoke');save();return ok},endAll:()=>endAllDev('class-revoke'),log:audit,hostGrace:+process.env.DC_HOST_GRACE_MS||20000,dropAfter:+process.env.DC_DROP_MS||45000})}catch(e){console.error('Class Mode disabled:',e.message)}
-let ADVW=null;try{ADVW=require('./advworld.js').createAdvWorld({log:audit})}catch(e){console.error('Adventure online disabled:',e.message)}
+let ADVW=null;try{ADVW=require('./advworld.js').createAdvWorld({log:audit,data:DATA})}catch(e){console.error('Adventure online disabled:',e.message)}
 server.on('upgrade',(req,sock)=>{if(ADVW&&ADVW.upgrade(req,sock))return;if(!CLS||!CLS.upgrade(req,sock))sock.destroy()});
 server.listen(PORT,()=>console.log('Developer Clash server on :'+PORT));

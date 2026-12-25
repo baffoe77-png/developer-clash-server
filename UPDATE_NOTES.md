@@ -208,3 +208,22 @@ Only the What's New showcase changed; every other cinematic, intro, animation an
 - **Magic weapons** (Cinder Edge and others) and the **Wandering Merchant**, who comes and goes and sells rare things for coins.
 - Fix: a grown Sea-Fire Dragon now keeps its own colours when you ride it.
 - Safety net: a creature that loses its position can no longer turn the picture black.
+
+## Dec 25 — Your own kingdom
+- **The King's Gate** stands at the end of the south road on Earth. Its keeper, Aldous Wain, sells the deed to a whole empty valley behind it for 400 coins. Nobody has lived there for two hundred years.
+- **Build a town:** cottages, five kinds of shops, a forge, an inn, a town hall, a library, farms, a windmill, a lumber camp, a quarry, a fishing pier, barracks, a watchtower, a chapel, a garden, a town wall and a castle in three steps. Every building goes up in front of you, with scaffolding and workers. Bigger ones need more coins, wood, stone, workers and time, and the work goes on while you are away.
+- **People move in** when there are beds and bread. They walk to work, sit in the square in the evening and go home at night. Shops earn, people pay taxes, and you decide how much. Maud Ashby keeps the books and sometimes somebody wants a decision from you.
+- **More land:** four more parts of the valley can be bought.
+- **Guards and raids:** recruit guards. Raiders come down the south road with a battering ram, a catapult or a siege tower. Burn the machines, fight at the gate, and meet their captain: fight, pay, or talk. Raids only happen while you are there. Nobody is killed.
+- **Make it yours:** choose two colours and a sign for every flag, banner and guard. Buy statues, furniture, lamps and weapon racks and put them wherever you like, inside and outside.
+- **The throne:** when the castle stands and twelve people live in your valley, you can be crowned.
+- **Visitors:** open your gate and give a friend the six-letter word. They walk through your town, meet you there and write in the guest book. They can look, but they cannot change or take anything. (Online version only.)
+- **Faster:** ferns and flowers a few steps away are drawn with far fewer triangles. In the meadows the graphics chip has about 40 percent less to draw.
+- Server: `advworld.js` knows the valley (own kingdoms, gate words, guest books, everything checked field by field). Test: `node tests/kingdom_visit_test.mjs` (22 checks).
+
+## Dec 25 — Companion Orbs and the testing world
+- **Companion Orbs:** every animal that trusts you has a glass orb of its own. Three can be with you at the same time (Doku's crow and the one you ride count too), the others rest inside. Call them out, send them back, change places. Level, health, hunger, experience and bond stay exactly as they were. A second and a third animal help in a fight, but more gently than the first.
+- **A testing mode for invited testers.** It is hidden, it begins with a piece of paper, and only profiles that the developer has let in can find it. The testing world is a save of its own: nothing that happens there reaches the real adventure, Class Mode or a match.
+- The last part of its puzzle does not wait: ten seconds without a letter, and the paper crumbles to dust. Every right letter gives ten new seconds.
+- In there an orb knows every new feature: what it is, how it works, a trail of light that leads to it, and shortcuts for testing. A teacher who lives above the clouds offers seven short flights and six lessons in magic.
+- Server: `GET/POST /api/profile/tester`. Only the permanent developer session can let a profile in or take it out again; the browser is only told yes or no. Checks in `tests/profile_test.py` (39 with the developer key).
