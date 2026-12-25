@@ -188,3 +188,23 @@ Only the What's New showcase changed; every other cinematic, intro, animation an
 - **People for hire:** guard, mercenary, collector, assistant, blacksmith, horse caretaker and builder (market stall, watchtower), each with a price and a time. They keep working while you are away.
 - **Takeoff effects for every ground:** stone, red rock, sand, magma with hot air, snow, ice, water with a tall splash and rings, grass that bends, forest leaves, metal, mist and void. Stronger magic and faster takeoffs make them bigger. Hard landings use them too. Low graphics uses fewer parts.
 - Old saves keep every coin: what does not fit into the first pouch lies in the strongbox.
+
+## Dec 24 (4) — Animals, toys, families, the Mother of Eight and the Cave of the Twins (requests: CREATURES_REQUEST.txt, FAMILY_TOYS_REQUEST.txt, first part of LIVING_UNIVERSE_REQUEST.txt)
+- **Reputation:** every kingdom and planet has its own opinion of you (Heroic, Respected, Mysterious, Dishonorable, Wanted). It changes prices, greetings, locked places and guards, and you can always repair it.
+- **Magical animals:** Pegasus, griffin, wolf, panther, stag, phoenix, dragons and sea dragons. Find and tame them, feed, brush and play, give commands, ride and fly them, fight at their side. Five stages from egg to grown, and they grow through what you do together. Dragon mothers, a sleeping dragon on its gold, Hob the Butcher, Sela of the Scales and Mother Ilse.
+- **Toy shops on all eight planets:** 54 different toys, big and small, plus eight rare ones. Take a toy from the shelf, look at it from all sides, try it, put it back, or carry it to the counter and pay. Every shelf changes a little every day. A carousel, a daily present, a snowman that you can build. Your toys are in the toy box, and you can play with them anywhere.
+- **Families with children** on every planet, with their own day: breakfast, housework, playing, shopping, a walk, dinner, bed. Become friends slowly: talk, help in the house, play tag, bring the toy they wish for. Later: letters by horseback messenger, dinner invitations and a secret.
+- **The Mother of Eight:** a big house behind the trees with a living room, kitchen, dining room, three bedrooms, a playroom and a garden. Help for an hour, come to dinner, say good night eight times.
+- **The pendant of the twin elements** hums when you come closer to something. What it finds has lava on one side and water on the other, four stones that can be turned, and an egg that nobody had to choose.
+- **The Sea-Fire Dragon** hatches from that egg.
+
+## Dec 25 — Dragons, disasters, magic weapons and the Wandering Merchant
+- **Thirteen dragons in four ranks.** Common (Ember, Frost, Dune, Moss Drake), Rare (Fire, Ice, Shadow, Storm, Wire), Legendary (Sea-Fire, Aurum the golden one, Morvath the Crater King) and one Mythical dragon. Each has its own element, strengths and weaknesses, character, care needs and special attack. The Dragon Book (animals page) fills up as you find them.
+- **Wild drakes** live in nests on Earth, Infernia, Cryon and Titan Prime. They sleep at night, circle, hunt, swim and guard their young. The young one learns to trust you if you are slow and bring the right food. On most days one more nest is hidden somewhere on Earth, sometimes with a lone fire dragon.
+- **The Crater King:** a volcano on Infernia with a lava moat and one bridge. The hunters' tower on Earth holds the clues.
+- **The golden sleeper** and **the oldest dragon** are secret quests. Nothing on the map points at them until you find the first clue.
+- **In a fight** a grown dragon that trusts you has a special attack: the Horse button or H, and on phones a new Dragon button.
+- **Planetary disasters:** volcano, meteor shower, blizzard, storm, sandstorm, earthquake, tidal surge, flood and the rift. Villagers run and shelter; you can help.
+- **Magic weapons** (Cinder Edge and others) and the **Wandering Merchant**, who comes and goes and sells rare things for coins.
+- Fix: a grown Sea-Fire Dragon now keeps its own colours when you ride it.
+- Safety net: a creature that loses its position can no longer turn the picture black.
