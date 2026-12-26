@@ -253,3 +253,15 @@ Only the What's New showcase changed; every other cinematic, intro, animation an
 - In battles the horse steps back. On an upright phone people speak above the fight.
 - Modules m221 to m236. New models: see assets/CREDITS.txt. Old saves keep everything.
 
+## Claude Update — Evander knows everything (Dec 26)
+Only for testers who have found the old map, solved it, and met Evander Quill in the testing world. Normal players never see any of this. Ilse of the Lantern Tower only teaches her three lessons, as before.
+- **Ask him anything.** A window with a text box. He answers from the game's own lists: about 900 people, places, animals, dragons, enemies, weapons, toys, kinds of magic, fighters, schools, cities and shops. Who, where, how, how much, how to beat it, which is the strongest, who is stronger. One wrong letter does not matter, and "where is it?" means the last thing you asked about.
+- He also knows what you have done so far, what is near you, and what comes next: the next disaster, the next letter, night and day, where the merchant stands tomorrow.
+- Two things he does not tell: who the Forgotten Developer is, and passwords.
+- **He shows the way, in two forms.** "Come with me": he appears beside you, walks ahead, waits, flies with you, warns you about enemies, and steps aside when you are there. "Only show me the way": a small picture with an arrow. Both say left, right, straight on, how many steps, and what to do at the place. If it is on another world, he brings you there.
+- The legendary dragons are a longer way, and he knows the order: first the crown, then the king; first the bones, then the three stones (he tells you the notes), then the island.
+- **He lends you strength for four minutes:** quick feet, strong wings, heavy hand, stone skin, calm hand (animals and dragons are not afraid), nobody looks at you, open eyes (animals, nests, enemies and things to gather glow through hills). And a full bag of food.
+- One touch: his small round picture stands under the green orb. In a city or a school the quest box has "Ask Evander for help" when a step takes long. In every entry of the EXE Orb there is "Let Evander guide me".
+- He practises the seven kinds of school lessons with you.
+- Small repair: the note about a new page in the dragon book began with a loose dot.
+- Modules: m237.js (topics, practice, help in cities), m238.js (questions and answers), m239.js (guide and gifts).
