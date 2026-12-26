@@ -227,3 +227,14 @@ Only the What's New showcase changed; every other cinematic, intro, animation an
 - The last part of its puzzle does not wait: ten seconds without a letter, and the paper crumbles to dust. Every right letter gives ten new seconds.
 - In there an orb knows every new feature: what it is, how it works, a trail of light that leads to it, and shortcuts for testing. A teacher who lives above the clouds offers seven short flights and six lessons in magic.
 - Server: `GET/POST /api/profile/tester`. Only the permanent developer session can let a profile in or take it out again; the browser is only told yes or no. Checks in `tests/profile_test.py` (39 with the developer key).
+
+## Claude Update — The training repair (Dec 25 night)
+- The quest box showed only the first three lines and hid the rest under "More". From step 4 on, the current step was hidden on a computer. The training now has its own box: finished steps have a check, the current step says what to do, how far you are, and lights up the button you need, later steps are numbered. It moves on by itself. "More" says "Show 2 more quests" now.
+- The C key (charge) also opened the Animals window, so step 2 could not be done with the keyboard. During the training C only charges.
+- The fourth golden ring hung inside the giant tree. Rings and crystals look for free places now.
+- Flight energy ran out before the eight seconds were over. It stays full during the flight steps, and a short landing only stops the clock.
+- After the real training the EXE Map never came to a tester (it waited for a value that is never cleared). It comes now, with a line in the quest box and an arrow.
+- Half finished steps are saved too (crystals, rings, blocked shots).
+- Whoever is stuck: Elder Nicolo repeats the hint after 24 seconds, and after 45 seconds the box shows "Help me with this step", where he explains it and can do it together with you.
+- The start button of the hero screen stays in view. Letters, thieves and hunters wait until the training is over.
+- Modules: m235.js; small changes in m74, m171, m182, m188, m218.
