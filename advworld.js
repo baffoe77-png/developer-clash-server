@@ -6,7 +6,7 @@
    A kingdom is only a small list of buildings and furniture, checked field by field. Visitors can look, never change anything. */
 const {wsAccept,wsFrame,wsReader}=require('./class.js');
 const crypto=require('crypto'),fs=require('fs'),path=require('path');
-const PLANETS=['earth','cryon','infernia','cyberion','umbra','celestia','titanp','unknown','vale'],MAX=40,HEX=/^#[0-9a-fA-F]{3,6}$/,WORD=/^[a-z]{0,12}$/;
+const PLANETS=['earth','cryon','infernia','cyberion','umbra','celestia','titanp','unknown','vale','ac_hi','ac_st','ac_da','ac_ni','ug_tholn','ug_vell','ug_nodo'],MAX=40,HEX=/^#[0-9a-fA-F]{3,6}$/,WORD=/^[a-z]{0,12}$/;
 const BAD=/f+u+c+k|sh[i1]t|b[i1]tch|\ba+s+s+(hole)?\b|d[i1]ck|pussy|cunt|nigg|fag|retard|\bslut|\bwhore|porn|\bsex\b|kys/gi;
 const cleanName=t=>String(t==null?'':t).replace(/[\u0000-\u001f<>&"'`]/g,'').replace(/\s+/g,' ').trim().slice(0,16).replace(BAD,m=>'*'.repeat(m.length))||'Hero';
 const num=(v,lo,hi,d)=>{v=+v;return Number.isFinite(v)?Math.max(lo,Math.min(hi,v)):d};
